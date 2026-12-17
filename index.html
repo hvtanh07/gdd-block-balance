@@ -814,7 +814,11 @@ const ICON={
 function boBtn(cx,cy,k){return `<g><circle cx="${cx}" cy="${cy}" r="13" style="fill:var(--c4);stroke:rgba(0,0,0,.35);stroke-width:1.2"/>${ICON[k](cx,cy)}</g>`;}
 function chestCell(x,y,s){return `<rect x="${x}" y="${y}" width="${s}" height="${s}" rx="${s*.18}" style="fill:#9A6232;stroke:#5E3B1F;stroke-width:1"/><rect x="${x}" y="${y+s*.36}" width="${s}" height="${s*.16}" style="fill:#E0B43C"/><rect x="${x+s*.4}" y="${y+s*.3}" width="${s*.2}" height="${s*.32}" rx="1" style="fill:#E0B43C;stroke:#5E3B1F;stroke-width:.6"/>`;}
 function wedge(x0,cls){return `<path class="${cls}" d="M${x0},196H${x0+18}L${x0+16},165H${x0+2}Z" style="fill:#8B5A2B;stroke:#4E3216;stroke-width:1.2;opacity:0"/>`;}
-const JAR='#7B4A2E';
+const JAR='#7B4A2E',BOXC='#C89B5E';
+/* "this side up" mark: two up arrows over a bar */
+function upMark(x,y,s){const k=s/24,a=(cx)=>`M${x+cx*k},${y+17*k}V${y+5*k}M${x+(cx-4.5)*k},${y+9.5*k}L${x+cx*k},${y+5*k}L${x+(cx+4.5)*k},${y+9.5*k}`;
+  return `<path d="${a(8)}${a(16)}M${x+4*k},${y+20.5*k}H${x+20*k}" style="fill:none;stroke:#1E1A14;stroke-width:${2.2*k};stroke-linecap:round;stroke-linejoin:round"/>`;}
+function ecell(c,r){const x=28+c*18+.5,y=150-18*(r+1)+.5;return gcell(x,y,17,BOXC)+upMark(x,y,17);}
 Object.assign(DEMOS,{
   wrapped:{D:6.4, /* the drop fills the row; the wrapped cell loses its tarp and stays */
     svg:()=>miniScale([[0,0,'r',' r0'],[1,0,'b',' r0'],[2,0,'g',' r0'],[3,0,'y'],[4,0,'b',' r0'],[5,0,'r',' r0'],[1,1,'g',' fl'],[4,1,'y',' fl']],
@@ -860,10 +864,9 @@ Object.assign(DEMOS,{
       ['.wl','opacity',[[0,0],[2.1,0],[2.3,1]]],
       ['.x3','opacity',[[0,0],[2.7,0],[2.9,1]]]
     ]},
-  tied:{D:6.8, /* tapping a tied piece only shakes it; it is placed as dealt */
+  tied:{D:6.8, /* tapping an electronics piece only shakes it; it is placed as dealt */
     svg:()=>miniScale([[0,0,'r',' r0'],[1,0,'b',' r0'],[2,0,'g',' r0'],[3,0,'y',' r0'],[6,0,'b',' r0'],[7,0,'r',' r0']],
-      `<g class="tp"><g class="tw"><g class="r0">${mcell(4,0,'p')}${mcell(5,0,'p')}</g><g class="fl">${mcell(4,1,'p')}</g>`+
-      `<g class="rope"><path d="M98,141H138M109,112V151" style="stroke:#C9A15A;stroke-width:2.4"/><circle cx="109" cy="141" r="3.2" style="fill:#C9A15A;stroke:#7A5A26;stroke-width:1"/></g></g></g>`,0,0)+
+      `<g class="tp"><g class="tw"><g class="r0">${ecell(4,0)}${ecell(5,0)}</g><g class="fl">${ecell(4,1)}</g></g></g>`,0,0)+
       `<g class="nr" style="opacity:0">${txt(122,30,15,'var(--ink)','↻')}<path d="M113,16L131,34" style="stroke:var(--c1);stroke-width:2.2"/></g>`+tapAt(82,42,'ta')+
       `<g class="sv" style="opacity:0">${txt(100,34,13,'var(--c3)','+100')}</g>`,
     tracks:()=>[
@@ -871,7 +874,6 @@ Object.assign(DEMOS,{
       ...tapAtTracks('.ta',.8),
       ['.tw','transform',[[.9,'rotate(0deg)'],[1,'rotate(-9deg)'],[1.12,'rotate(8deg)'],[1.24,'rotate(-6deg)'],[1.36,'rotate(4deg)'],[1.5,'rotate(0deg)']]],
       ['.nr','opacity',[[0,0],[.95,0],[1.05,1],[1.8,1],[2,0]]],
-      ['.rope','opacity',[[0,1],[2.9,1],[3.1,0]]],
       ...flashTracks('.r0',3.2),
       ['.fl','transform',[[3.9,T(0,0)],[4.3,T(0,18)]]],
       ['.sv','opacity',[[0,0],[3.7,0],[3.9,1],[5,1],[5.4,0]]],['.sv','transform',[[3.7,T(0,8)],[5.4,T(0,-8)]]]
@@ -1202,11 +1204,11 @@ function view(l){
 
   /* names reused across sections: rename to the game's elements and boosters, add or remove keys as needed */
   const N={
-    el1:nm('Wrapped goods','Hàng bọc bạt'),el2:nm('Hidden chest','Rương hàng ẩn'),el3:nm('Mystery sack','Bao hàng bí ẩn'),el4:nm('Tied piece','Mảnh buộc dây'),
+    el1:nm('Wrapped goods','Hàng bọc bạt'),el2:nm('Hidden chest','Rương hàng ẩn'),el3:nm('Mystery sack','Bao hàng bí ẩn'),el4:nm('Electronics','Hàng điện tử'),
     bo1:nm('Shuffle','Đổi khay'),bo2:nm('Brace','Chèn cân'),bo3:nm('Clear','Xóa 1 hàng')
   };
   const P={ /* plain names for running text and tables */
-    el1:t('Wrapped goods','Hàng bọc bạt'),el2:t('Hidden chest','Rương hàng ẩn'),el3:t('Mystery sack','Bao hàng bí ẩn'),el4:t('Tied piece','Mảnh buộc dây'),
+    el1:t('Wrapped goods','Hàng bọc bạt'),el2:t('Hidden chest','Rương hàng ẩn'),el3:t('Mystery sack','Bao hàng bí ẩn'),el4:t('Electronics','Hàng điện tử'),
     bo1:t('Shuffle','Đổi khay'),bo2:t('Brace','Chèn cân'),bo3:t('Clear','Xóa 1 hàng')
   };
   const withEl=t('With elements','Khi gặp yếu tố đặc biệt');
@@ -1222,7 +1224,7 @@ function view(l){
     wrapped:t('The drop fills the row. The row clears, but the wrapped cell only loses its tarp and stays.','Mảnh thả xuống làm đầy hàng. Hàng được xóa, nhưng ô bọc bạt chỉ mất lớp bạt và vẫn ở lại.'),
     chest:t('The row with the chest clears. The chest flies to the HUD counter: 0/3 → 1/3.','Hàng có rương được xóa. Rương bay lên bộ đếm trên HUD: 0/3 → 1/3.'),
     mystery:t('The “?” piece shows no tilt preview while dragged. On drop it opens: a clay jar, and the scale swings into the red zone.','Mảnh “?” không báo trước độ nghiêng khi kéo. Thả xuống mới mở ra: chum sành, cân lệch vào vùng đỏ.'),
-    tied:t('Tapping the tied piece only shakes it. It is placed as dealt, fills the gap and the row clears.','Chạm vào mảnh buộc dây chỉ làm nó rung. Mảnh được đặt theo hướng có sẵn, lấp khe và hàng được xóa.'),
+    tied:t('Tapping the electronics piece only shakes it. It is placed as dealt, fills the gap and the row clears.','Chạm vào mảnh hàng điện tử chỉ làm nó rung. Mảnh được đặt theo hướng có sẵn, lấp khe và hàng được xóa.'),
     bbShuffle:t('The tray gets new pieces. One of them fits the gap, and the row clears.','Khay đổi sang mảnh mới. Một mảnh vừa khe trống và hàng được xóa.'),
     brace:t('Wedges hold the scale. A heavy drop pushes the needle past red, but the scale does not tip. Placements left: 3 → 2.','Chèn gỗ giữ cân. Mảnh nặng đẩy kim vượt vùng đỏ nhưng cân không đổ. Số lượt còn lại: 3 → 2.'),
     clearRow:t('The player picks the middle row. It clears, the blocks above fall and the scale levels out.','Người chơi chọn hàng giữa. Hàng bị xóa, khối phía trên rơi xuống và cân về gần thăng bằng.'),
@@ -1523,11 +1525,11 @@ function view(l){
       t(`A piece has at most 1 element. Chance that a dealt piece is a mystery sack, per level: TBD.`,`Mỗi mảnh có tối đa 1 yếu tố. Tỉ lệ một mảnh được chia là bao bí ẩn, theo từng màn: TBD.`)
     ]),unlock('TBD'),demo('mystery'))+
     ent(N.el4,ul([
-      t(`A tray piece tied with rope. It keeps the rotation it was dealt with.`,`Mảnh trong khay bị buộc dây. Mảnh giữ nguyên hướng xoay lúc được chia.`),
-      t(`Tapping it does not rotate it. The piece shakes and a rope sound plays. The rotate button is greyed out.`,`Chạm vào mảnh không xoay được. Mảnh rung lên kèm âm thanh dây thừng. Nút xoay bị làm mờ.`),
-      t(`It is placed like any piece. Once placed, the rope is gone and it is a normal block.`,`Mảnh được đặt như bình thường. Đặt xong thì dây biến mất, mảnh thành khối bình thường.`),
+      t(`A tray piece of electronics crates, marked “this side up” (two up arrows). It keeps the rotation it was dealt with.`,`Mảnh trong khay là thùng hàng điện tử, có ký hiệu thùng hàng hướng lên (hai mũi tên hướng lên). Mảnh giữ nguyên hướng xoay lúc được chia.`),
+      t(`Tapping it does not rotate it. The piece shakes and a warning sound plays. The rotate button is greyed out.`,`Chạm vào mảnh không xoay được. Mảnh rung lên kèm âm thanh cảnh báo. Nút xoay bị làm mờ.`),
+      t(`It is placed like any piece. Once placed, it is a normal block. The mark stays.`,`Mảnh được đặt như bình thường. Đặt xong, mảnh là khối bình thường. Ký hiệu vẫn giữ.`),
       t(`The needed-piece and fair-deal rules only check its dealt rotation.`,`Luật mảnh cần thiết và chống bộ mảnh “chết” chỉ xét hướng xoay đang có của mảnh.`),
-      t(`Chance that a dealt piece is tied, per level: TBD.`,`Tỉ lệ một mảnh được chia bị buộc dây, theo từng màn: TBD.`)
+      t(`Chance that a dealt piece is electronics, per level: TBD.`,`Tỉ lệ một mảnh được chia là hàng điện tử, theo từng màn: TBD.`)
     ]),unlock('TBD'),demo('tied'));
 
   /* PER GAME: one ent per booster: ent(N.key, ul([...]), unlockB(level), demo('key')) */
@@ -1644,7 +1646,7 @@ function view(l){
       [N.el1,popup('Clear the row twice<br>to unwrap and sell!','Xóa hàng 2 lần<br>để gỡ bạt và bán!'),lvl('TBD')],
       [N.el2,popup('Clear its row<br>to collect the chest!','Xóa hàng có rương<br>để nhặt rương!'),lvl('TBD')],
       [N.el3,popup('What is inside?<br>Drop it to find out!','Bên trong là gì?<br>Thả xuống mới biết!'),lvl('TBD')],
-      [N.el4,popup('Tied pieces<br>cannot rotate!','Mảnh buộc dây<br>không xoay được!'),lvl('TBD')]
+      [N.el4,popup('This side up!<br>Electronics cannot rotate!','Hàng điện tử<br>không xoay được!'),lvl('TBD')]
     ]);
 
   /* PER GAME: one row per booster */
@@ -1706,7 +1708,7 @@ function view(l){
     ent(N.el1,params([[look,t('A crate under a brown tarp with a cross strap.','Thùng hàng phủ bạt nâu, buộc dây chéo.')],[an,t('First clear: the tarp lifts off in a puff of dust. The crate stays.','Lần xóa đầu: bạt bay lên kèm làn bụi. Thùng hàng vẫn ở lại.')]]))+
     ent(N.el2,params([[look,t('A small wooden chest with a gold band.','Rương gỗ nhỏ có đai vàng.')],[an,t('Its row clears: the chest pops, flies to the HUD counter and the counter ticks up.','Hàng được xóa: rương nảy lên, bay tới bộ đếm trên HUD và bộ đếm tăng.')]]))+
     ent(N.el3,params([[look,t('A grey burlap sack with a big “?” over the piece’s shape.','Bao bố màu xám có dấu “?” lớn, trùm theo hình mảnh.')],[an,t('On drop the sack bursts open and shows the material.','Khi thả, bao bung ra và hiện vật liệu.')]]))+
-    ent(N.el4,params([[look,t('Rope across the piece with a knot. The rotate button is greyed out.','Dây thừng vắt qua mảnh, có nút thắt. Nút xoay bị làm mờ.')],[an,t('Tap: the piece shakes left and right. On drop the rope falls off.','Chạm: mảnh lắc trái phải. Khi đặt, dây rơi ra.')]]));
+    ent(N.el4,params([[look,t('Cardboard crates with the “this side up” mark (two up arrows over a bar) on each cell. The rotate button is greyed out.','Thùng carton có ký hiệu thùng hàng hướng lên (hai mũi tên trên một vạch) ở mỗi ô. Nút xoay bị làm mờ.')],[an,t('Tap: the piece shakes left and right and the mark flashes red.','Chạm: mảnh lắc trái phải, ký hiệu nháy đỏ.')]]));
 
   B['booster-object-concept']=
     ent(N.bo1,params([[an,t('The tray pieces shrink away, then the new pieces pop in one by one.','Các mảnh trong khay thu nhỏ rồi biến mất, mảnh mới lần lượt bật ra.')]]))+
@@ -1735,7 +1737,7 @@ function view(l){
     ['Tarp Off','el',t(`${P.el1} loses its tarp`,`${P.el1} bị gỡ bạt`),1],
     ['Chest Collect','el',t(`${P.el2} flies to the counter`,`${P.el2} bay lên bộ đếm`),2],
     ['Sack Reveal','el',t(`${P.el3} opens on drop`,`${P.el3} mở ra khi thả`),1],
-    ['Rope Shake','el',t(`The player taps a ${P.el4}`,`Người chơi chạm vào ${P.el4}`),1],
+    ['Upright Shake','el',t(`The player taps a ${P.el4}`,`Người chơi chạm vào ${P.el4}`),1],
     ['Shuffle Tray','bo',t(`The player uses ${P.bo1}`,`Người chơi dùng ${P.bo1}`),1],
     ['Brace In','bo',t(`The player uses ${P.bo2}: the wedges slide in`,`Người chơi dùng ${P.bo2}: nêm trượt vào`),2],
     ['Brace Out','bo',t(`The last braced placement ends: the wedges slide out`,`Hết lượt chèn cuối: nêm trượt ra`),1],
@@ -2324,6 +2326,7 @@ function view(l){
         t(`Added 3 boosters in 1.5: ${P.bo1}, ${P.bo2}, ${P.bo3} (pick 1 row to clear).`,`Thêm 3 booster ở 1.5: ${P.bo1}, ${P.bo2}, ${P.bo3} (chọn 1 hàng để xóa).`),
         t(`Each element and booster has a demo, a tutorial popup (2.4, 2.5), a look and animation (3.3, 3.4) and SFX rows.`,`Mỗi element và booster có minh họa, popup hướng dẫn (2.4, 2.5), hình ảnh và chuyển động (3.3, 3.4) và dòng SFX.`),
         t(`Booster keys in remote config renamed to shuffle, brace, clear. Prices kept from the template.`,`Đổi key booster trong remote config thành shuffle, brace, clear. Giá giữ theo template.`),
+        t(`Renamed Tied piece to ${P.el4}, with the “this side up” mark.`,`Đổi tên Mảnh buộc dây thành ${P.el4}, có ký hiệu thùng hàng hướng lên.`),
         t(`Still TBD: unlock levels, chest weight and count, element rates, ${P.bo2} length (N), score for the ${P.bo3} row.`,`Còn TBD: màn mở khóa, cân nặng và số rương, tỉ lệ xuất hiện element, số lượt ${P.bo2} (N), điểm cho hàng xóa bằng ${P.bo3}.`)
       ]))+
       ent(t('Play-screen sketch and demos','Hình màn chơi và minh họa'),ul([
