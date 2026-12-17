@@ -1164,6 +1164,27 @@ function view(l){
       t(`Fair deal: a new set is re-rolled up to 24 times until at least 1 piece can be placed without tipping the scale.`,`Chống bộ mảnh “chết”: khi sinh bộ mới, game thử tối đa 24 lần cho đến khi có ít nhất 1 mảnh đặt được mà không làm cân đổ.`),
       t(`Random uses a fixed seed per level (388698 + level × 7919): the same level and the same moves give the same pieces.`,`Random có seed cố định theo màn (388698 + màn × 7919): cùng màn và cùng chuỗi nước đi sẽ ra cùng mảnh.`)
     ]))+
+    ent(nm('Needed piece','Mảnh cần thiết'),
+      `<p>${t('Each new set of 3 pieces must contain at least 1 needed piece: a piece the player can use right now to help the board.','Mỗi bộ 3 mảnh mới phải có ít nhất 1 mảnh cần thiết: mảnh mà người chơi dùng được ngay để gỡ thế cờ hiện tại.')}</p>`+
+      table(t('Needed piece conditions','Điều kiện mảnh cần thiết'),[t('Type','Loại'),t('The piece has at least 1 valid placement (any rotation) that…','Mảnh có ít nhất 1 vị trí đặt hợp lệ (ở bất kỳ hướng xoay nào) mà…')],[
+        [nm('Clear','Xóa hàng'),t('fills at least 1 row, so the row clears.','làm đầy ít nhất 1 hàng, nên hàng đó được xóa.')],
+        [nm('Fill','Lấp chỗ trống'),t('covers only empty gap cells, with no empty cell left under the piece. A gap cell is an empty cell inside the stack: below a block, or between blocks in its row.','chỉ lấp vào các ô trống bị kẹp, và không để lại ô trống nào dưới mảnh. Ô trống bị kẹp là ô trống nằm trong khối hàng: có khối ở phía trên, hoặc có khối ở cả hai bên trong cùng hàng.')],
+        [nm('Balance','Cân bằng'),t('lowers |M| after the turn (after clears), so the needle moves back toward the middle.','làm |M| giảm sau lượt đặt (tính sau khi xóa hàng), nên kim quay về phía giữa.')]
+      ],'compact')+
+      `<p>${t('Every placement counted here must also not tip the scale.','Mọi vị trí đặt được tính ở đây cũng phải không làm cân đổ.')}</p>`+
+      ol([
+        t(`Roll the 3 pieces as usual (material, shape, rotation).`,`Random 3 mảnh như bình thường (vật liệu, hình, hướng xoay).`),
+        t(`Check each piece against the 3 conditions on the current board.`,`Kiểm tra từng mảnh với 3 điều kiện trên bàn cân hiện tại.`),
+        t(`If at least 1 piece is needed: keep the set.`,`Có ít nhất 1 mảnh cần thiết: giữ nguyên bộ mảnh.`),
+        t(`If none is needed: list every material + shape that is needed, using the level's material and shape weights. Replace 1 of the 3 pieces with one rolled from this list by those weights.`,`Không có mảnh nào cần thiết: lập danh sách mọi cặp vật liệu + hình là mảnh cần thiết, theo trọng số vật liệu và hình của màn. Thay 1 trong 3 mảnh bằng một mảnh random từ danh sách này theo cùng trọng số.`),
+        t(`If the list is empty (no piece of the level can help), keep the set. The fair-deal rule above still applies.`,`Danh sách rỗng (không mảnh nào của màn giúp được): giữ nguyên bộ mảnh. Luật chống bộ mảnh “chết” ở trên vẫn áp dụng.`)
+      ])+
+      params([
+        [t('When','Khi nào'),t('Only when a new set of 3 is dealt. The 2nd and 3rd pieces of a set are not re-checked after the first placement.','Chỉ khi ra bộ 3 mảnh mới. Mảnh thứ 2 và 3 của bộ không bị kiểm tra lại sau lần đặt đầu.')],
+        [t('Which piece is replaced','Mảnh nào bị thay'),t('A random one of the 3, from the level seed, so the same moves give the same pieces.','Ngẫu nhiên 1 trong 3 mảnh, theo seed của màn, nên cùng chuỗi nước đi vẫn ra cùng mảnh.')],
+        [t('Priority when several types fit','Ưu tiên khi nhiều loại cùng thỏa'),t('TBD.','TBD.')],
+        [t('Balance threshold','Ngưỡng cân bằng'),t('Minimum drop of |M| that counts as Balance: TBD.','Mức giảm |M| tối thiểu để tính là Cân bằng: TBD.')]
+      ]))+
     ent(nm('Placing a piece','Đặt mảnh'),ul([
       t(`Every cell must be inside the grid and on an empty cell.`,`Mọi ô phải nằm trong lưới và trên ô trống.`),
       t(`At least 1 cell must be on the bottom row or right on top of an existing block.`,`Ít nhất 1 ô nằm ở hàng đáy hoặc ngay trên một khối có sẵn.`),
@@ -2077,6 +2098,7 @@ function view(l){
       ent(t('Play-screen sketch and demos','Hình màn chơi và minh họa'),ul([
         t(`Redrew the play-screen sketch with the game's layout (HUD and hint, grid on the beam, pedestal with the tilt dial, tray) and made it move: one turn with a ×2 clear.`,`Vẽ lại hình màn chơi theo bố cục game gốc (HUD và gợi ý, lưới trên đòn cân, chân đế có đồng hồ nghiêng, khay) và cho chạy chuyển động: một lượt xóa hàng ×2.`),
         t(`Added 2 demos in 1.2: tilt by column, and “Saved! ×3”.`,`Thêm 2 minh họa ở 1.2: độ nghiêng theo cột, và “Saved! ×3”.`),
+        t(`Added “Needed piece” to 1.2: each new set of 3 has at least 1 piece that clears a row, fills gaps or rebalances the scale.`,`Thêm “Mảnh cần thiết” ở 1.2: mỗi bộ 3 mảnh mới có ít nhất 1 mảnh giúp xóa hàng, lấp chỗ trống hoặc cân bằng lại.`),
         t(`Drew all 16 piece shapes in 1.2 “Pieces and tray”.`,`Vẽ đủ 16 hình mảnh ở mục 1.2 “Mảnh hàng và khay”.`),
         t(`Removed the demo's chapters and 32-level table. 1.2 now lists only the parameters a level sets (values TBD). Level loop back (1.3, 5) uses the template values again. Material intro levels in 2.3: TBD.`,`Bỏ phần chương và bảng 32 màn của bản demo. Mục 1.2 chỉ còn các thông số mỗi màn cần có (giá trị TBD). Lặp màn (1.3, 5) dùng lại giá trị của template. Màn giới thiệu vật liệu ở 2.3: TBD.`),
         t(`Removed the information taken from playing the demo (run structure of the playable build, playtest results, design notes, leftover-move bonus). The GDD keeps only the game's logic.`,`Bỏ các thông tin lấy từ chơi thử bản demo (cấu trúc ván của bản playable, kết quả chơi thử, ghi chú thiết kế, điểm thưởng move dư). GDD chỉ giữ logic của game.`)
