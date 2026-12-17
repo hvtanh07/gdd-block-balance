@@ -814,14 +814,12 @@ function fieldSVG(label){
   for(let i=0;i<9;i++)bg+=`<path d="M${i*32},206h32v18a16,8 0 0 1 -32,0z" style="fill:${i%2?'#E8D9B5':'#B83A2E'}"/>`;
   bg+=`<rect x="0" y="198" width="288" height="9" style="fill:#7A2A20"/><rect x="0" y="302" width="288" height="210" style="fill:#2E2119"/>`;
   /* A: HUD */
-  const heart=(x,y)=>`<path d="M${x},${y+3}a3,3 0 0 1 6,0a3,3 0 0 1 6,0q0,5 -6,9q-6,-4 -6,-9z" style="fill:var(--c1)"/>`;
   const hud=`<rect x="8" y="8" width="272" height="50" rx="12" style="fill:#8A5A32;stroke:#5E3B1F;stroke-width:2"/>`+
     `<circle cx="30" cy="33" r="13" style="fill:#F4E3C3"/><rect x="25" y="27" width="3.5" height="12" rx="1" style="fill:#5E3B1F"/><rect x="31.5" y="27" width="3.5" height="12" rx="1" style="fill:#5E3B1F"/>`+
     txt(52,25,11,'#fff','Level 7','start')+
     `<rect x="52" y="32" width="146" height="14" rx="7" style="fill:#3B2716"/>`+
     `<rect class="h-fill" x="0" y="0" width="146" height="14" rx="7" style="fill:#5BBE4B;transform:translate(52px,32px) scaleX(.2)"/>`+
-    txt(125,43,9.5,'#fff','180 / 900','middle','h-s0')+txt(125,43,9.5,'#fff','800 / 900','middle','h-s1')+
-    txt(272,25,10,'#FCE7B0','Σ 4,545','end')+heart(226,34)+heart(242,34)+heart(258,34);
+    txt(125,43,9.5,'#fff','180 / 900','middle','h-s0')+txt(125,43,9.5,'#fff','800 / 900','middle','h-s1');
   const pill=`<rect x="22" y="64" width="244" height="18" rx="9" style="fill:#fff"/>`+txt(144,76.5,8.2,'#2B2B2B','Clear rows while it leans: ×3 — just don’t tip it!');
   /* C: grid and goods (rotates with the beam) */
   let grid='';
@@ -1111,8 +1109,7 @@ function view(l){
       [t('Win','Thắng'),t(`The level score reaches the target. Reaching it with the last move still wins.`,`Điểm màn đạt mục tiêu. Đạt mục tiêu ở move cuối vẫn tính là thắng.`)],
       [t('Lose','Thua'),t(`The scale tips, the player runs out of moves (“Out of pieces”), or no tray piece fits anywhere in any rotation (“No room left”).`,`Cân đổ, hết move (“Out of pieces”), hoặc không mảnh nào trong khay đặt vừa ở bất kỳ hướng xoay nào (“No room left”).`)],
       [t('Check order','Thứ tự kiểm tra'),t(`After each turn, the first true check decides: 1. scale tipped → lose. 2. score ≥ target → win. 3. moves = 0 → lose. 4. no room → lose.`,`Sau mỗi lượt, điều kiện đúng đầu tiên quyết định: 1. cân đổ → thua. 2. điểm ≥ mục tiêu → thắng. 3. move = 0 → thua. 4. hết chỗ → thua.`)],
-      [t('Note','Lưu ý'),t(`Tip is checked before win: reaching the target while the scale tips is a loss. The no-room check looks only at free space, not at tipping.`,`Đổ được xét trước thắng: đạt đủ điểm mà cân đổ vẫn là thua. Kiểm tra hết chỗ chỉ xét còn chỗ, không xét có đổ hay không.`)],
-      [t('Leftover moves','Move dư'),t(`On a win, each unused move adds 15 points to the total score. It does not count toward the level target.`,`Khi thắng, mỗi move dư cộng 15 điểm vào điểm tổng. Không tính vào mục tiêu màn.`)]
+      [t('Note','Lưu ý'),t(`Tip is checked before win: reaching the target while the scale tips is a loss. The no-room check looks only at free space, not at tipping.`,`Đổ được xét trước thắng: đạt đủ điểm mà cân đổ vẫn là thua. Kiểm tra hết chỗ chỉ xét còn chỗ, không xét có đổ hay không.`)]
     ]));
 
   B['main-game-mechanics']=
@@ -1194,49 +1191,7 @@ function view(l){
          [13,900,16,20,29,1150,21,27],[14,950,16,20,30,1400,20,27],[15,1100,18,20,31,1450,22,27],['16★',1550,20,16,'32★',1900,24,21.6]
         ].map(r=>r.map((v,i)=>i===4?`<b>${v}</b>`:typeof v==='number'&&v>=1000?v.toLocaleString(vi?'vi-VN':'en-US'):String(v))),'compact')+
       `<p class="note">${t('★ hard level. Moves = pieces the player can place. Tip = tip limit, smaller tips more easily.','★ màn khó. Moves = số mảnh được dùng. Tip = ngưỡng đổ, càng nhỏ càng dễ đổ.')}</p>`+
-      `<p class="note">${t('Fallback for levels outside the table: target = round to 50 of (500 + 250 × chapter + 120 × position in chapter, +300 on hard levels); moves = 16 + 2 × chapter + position / 2; tip = 14 − min(4, 0.4 × position) + 2 × chapter.','Công thức dự phòng cho màn không có trong bảng: mục tiêu = làm tròn 50 của (500 + 250 × chương + 120 × vị trí trong chương, +300 nếu màn khó); moves = 16 + 2 × chương + vị trí / 2; tip = 14 − min(4, 0.4 × vị trí) + 2 × chương.')}</p>`)+
-    ent(nm('Run and rescue (playable build)','Ván chơi và cứu màn (bản playable)'),ul([
-      t(`In the playable build, a run has 3 hearts. When the hearts run out, the run ends and the run total goes to the leaderboard.`,`Ở bản playable, mỗi ván có 3 tim. Hết tim là hết ván, điểm tổng ván được gửi lên bảng xếp hạng.`),
-      t(`A run starts from the saved level (progress is kept between runs), not always from level 1.`,`Ván bắt đầu từ màn đã lưu (tiến độ được giữ giữa các ván), không phải luôn từ màn 1.`),
-      t(`Run total = sum of level scores + 15 × leftover moves of each won level.`,`Tổng ván = cộng dồn điểm màn + 15 × số move dư của mỗi màn thắng.`),
-      t(`On a loss, the player gets 1 free rescue per level: +3 moves when out of pieces, “Lift a piece” when the scale tips or there is no room (see Revive in 1.3).`,`Khi thua, người chơi được cứu miễn phí 1 lần mỗi màn: +3 move khi hết mảnh, “Lift a piece” khi cân đổ hoặc hết chỗ (xem Hồi sinh ở 1.3).`),
-      t(`No rescue (or already used): the player gives up and loses 1 heart, replays the level, and the run total goes back to its value at the start of the level.`,`Không cứu (hoặc đã dùng lượt cứu): người chơi bỏ cuộc và mất 1 tim, chơi lại màn từ đầu, tổng ván quay về mức lúc bắt đầu màn.`),
-      t(`The player can end the run from the pause menu. Challenge mode: beat the score of the friend who sent the challenge.`,`Người chơi có thể tự kết thúc ván trong menu tạm dừng. Chế độ thách bạn: vượt điểm của người gửi thách đấu.`),
-      t(`Popups seen in the build: “The scale tipped!” with “Lift a piece (Free · once per level)” and “Give up”; then “You lost a heart” with “Try again” and “End run”.`,`Popup đã thấy trong bản build: “The scale tipped!” với 2 nút “Lift a piece (Free · once per level)” và “Give up”; sau đó “You lost a heart” với “Try again” và “End run”.`),
-      t(`The build has no stars, no level map, no currency and no ads.`,`Bản build không có sao, không có bản đồ màn, không có tiền tệ hay quảng cáo.`)
-    ]))+
-    ent(nm('Playtest results','Kết quả chơi thử'),
-      `<p>${t('Level 1 played by hand; levels 2–32 played by the bot built into the game. The bot cleared all 32 levels in one run without losing a heart, used the “+3 moves” rescue 4 times (levels 20, 22, 24, 30) and scored a run total of 35,240. After level 32 the game went to “level 33” with the same settings and tray as level 1, which confirms the loop.','Màn 1 chơi tay; màn 2–32 dùng bot có sẵn trong game. Bot qua cả 32 màn trong một ván, không mất tim, dùng cứu “+3 move” 4 lần (màn 20, 22, 24, 30), tổng ván 35.240 điểm. Sau màn 32, game vào “màn 33” với đúng thông số và khay của màn 1, xác nhận vòng lặp.')}</p>`+
-      table(t('Playtest by level','Kết quả theo màn'),[t('Level','Màn'),t('Result','Kết quả'),t('Score / target','Điểm / mục tiêu'),t('Moves left','Move dư'),t('Notes','Ghi chú')],[
-        ['1–6',t('Win','Thắng'),dash,dash,t('Run total after level 6: 4,545','Tổng ván sau màn 6: 4.545')],
-        ['7',t('Win','Thắng'),'910 / 900',dash,dash],
-        ['8★',t('Win','Thắng'),'1,330 / 1,100','11',dash],
-        ['9',t('Win','Thắng'),'400 / 300','7',t('Tilt reached 93% of the limit','Nghiêng tới 93% ngưỡng')],
-        ['10–15',t('Win','Thắng'),t('target +25 to +225','vượt mục tiêu 25–225'),'2–4',dash],
-        ['16★',t('Win','Thắng'),'1,555 / 1,550','6',dash],
-        ['17–19',t('Win','Thắng'),t('target +5 to +225','vượt 5–225'),'6–8',t('Level 19 hit 100% of the limit without tipping','Màn 19 chạm 100% ngưỡng nhưng không đổ')],
-        ['20',t('Win after rescue','Thắng sau cứu'),'845 → 1,165 / 850','2',t('Out of moves 5 points short','Hết mảnh khi thiếu 5 điểm')],
-        ['21',t('Win','Thắng'),'1,000 / 1,000','5',dash],
-        ['22',t('Win after rescue','Thắng sau cứu'),'825 → 1,145 / 1,050','2',dash],
-        ['23',t('Win','Thắng'),'1,365 / 1,350','3',dash],
-        ['24★',t('Win after rescue','Thắng sau cứu'),'1,465 → 1,745 / 1,650','1',dash],
-        ['25–29',t('Win','Thắng'),t('target +5 to +870','vượt 5–870'),'2–9',dash],
-        ['30',t('Win after rescue','Thắng sau cứu'),'1,295 → 1,520 / 1,400','1',dash],
-        ['31',t('Win','Thắng'),'1,605 / 1,450','8',dash],
-        ['32★',t('Win','Thắng'),'2,500 / 1,900','1',t('8 rows, tilt up to 95%','8 hàng, nghiêng tới 95%')]
-      ],'compact')+
-      ul([
-        t(`Seen in play: level 1 first turn cleared 2 rows, score 0 → 320, as the formula says.`,`Đã thấy khi chơi: lượt đầu màn 1 xóa 2 hàng, điểm 0 → 320, đúng công thức.`),
-        t(`Level 20: “Bold ×2” with “+200” when 1 row cleared on a yellow tilt (100 × 2).`,`Màn 20: hiện “Bold ×2” kèm “+200” khi xóa 1 hàng lúc kim ở vùng vàng (100 × 2).`),
-        t(`Difficulty: for a good player the 32 levels are fairly easy. The real pressure comes from moves (4 times out of pieces), not from tipping (0 natural tips).`,`Nhận xét độ khó: với người chơi giỏi, 32 màn khá dễ. Áp lực thật sự đến từ số move (4 lần hết mảnh) hơn là từ cân đổ (0 lần đổ tự nhiên).`)
-      ]))+
-    ent(nm('Design notes','Ghi chú thiết kế'),ul([
-      t(`The core is risk for score: the more the scale tilts, the more a clear scores (×2, ×3), but the closer it is to tipping. Checking the tip after the clear creates the “save the scale” moment.`,`Cơ chế lõi là rủi ro đổi điểm: cân càng nghiêng thì xóa hàng càng nhiều điểm (×2, ×3), nhưng càng sát ngưỡng đổ. Xét đổ sau khi xóa hàng tạo ra khoảnh khắc “cứu cân” rất đã.`),
-      t(`Tilt depends only on columns, not height, so the player only reads left and right. Heavy goods in the middle barely matter; at the edge they matter 7 times more (8 columns).`,`Độ nghiêng chỉ tính theo cột, không tính theo chiều cao, nên người chơi chỉ cần nhìn trái/phải. Đặt đồ nặng ở giữa gần như không ảnh hưởng, đặt ở mép thì ảnh hưởng gấp 7 lần (lưới 8 cột).`),
-      t(`Pieces are placed freely like Block Blast, but after a clear there is block gravity, so chains happen like in falling-block games.`,`Mảnh được đặt tự do kiểu Block Blast, nhưng sau khi xóa hàng thì có trọng lực theo khối, nên có chuỗi xóa giống game rơi khối.`),
-      t(`The tray is dealt fairly: at least 1 safe move when it is dealt. But after the first piece, the 2 left may only have tipping moves. The no-room check ignores tipping, so the player is then forced to place and tip.`,`Khay được sinh công bằng: luôn có ít nhất 1 nước an toàn lúc sinh. Nhưng sau khi dùng mảnh đầu, 2 mảnh còn lại có thể chỉ còn nước làm đổ. Kiểm tra “hết chỗ” không xét đổ, nên khi đó người chơi bị ép phải đặt và đổ.`),
-      t(`The game has a move-scoring bot (points, row fill, holes, height, bumpiness, tilt), used for the demo screen and hints. It is a good tool for automatic difficulty tuning.`,`Game có sẵn một bot chấm điểm nước đi (điểm ăn, độ đầy hàng, hố, chiều cao, độ gồ ghề, độ nghiêng), dùng cho màn demo và gợi ý. Đây là công cụ tốt để cân bằng độ khó tự động.`)
-    ]));
+      `<p class="note">${t('Fallback for levels outside the table: target = round to 50 of (500 + 250 × chapter + 120 × position in chapter, +300 on hard levels); moves = 16 + 2 × chapter + position / 2; tip = 14 − min(4, 0.4 × position) + 2 × chapter.','Công thức dự phòng cho màn không có trong bảng: mục tiêu = làm tròn 50 của (500 + 250 × chương + 120 × vị trí trong chương, +300 nếu màn khó); moves = 16 + 2 × chương + vị trí / 2; tip = 14 − min(4, 0.4 × vị trí) + 2 × chương.')}</p>`);
 
   /* FIXED: 1.3 is shared logic across projects. Keep it as it is and only change the numbers. */
 
@@ -2124,7 +2079,7 @@ function view(l){
       ent(t('Play-screen sketch and demos','Hình màn chơi và minh họa'),ul([
         t(`Redrew the play-screen sketch with the game's layout (HUD and hint, grid on the beam, pedestal with the tilt dial, tray) and made it move: one turn with a ×2 clear.`,`Vẽ lại hình màn chơi theo bố cục game gốc (HUD và gợi ý, lưới trên đòn cân, chân đế có đồng hồ nghiêng, khay) và cho chạy chuyển động: một lượt xóa hàng ×2.`),
         t(`Added 2 demos in 1.2: tilt by column, and “Saved! ×3”.`,`Thêm 2 minh họa ở 1.2: độ nghiêng theo cột, và “Saved! ×3”.`),
-        t(`Added the rest of the logic doc to 1.2: run and rescue in the playable build, playtest results, design notes.`,`Thêm phần còn lại của doc logic vào 1.2: ván chơi và cứu màn ở bản playable, kết quả chơi thử, ghi chú thiết kế.`)
+        t(`Removed the information taken from playing the demo (run structure of the playable build, playtest results, design notes, leftover-move bonus). The GDD keeps only the game's logic.`,`Bỏ các thông tin lấy từ chơi thử bản demo (cấu trúc ván của bản playable, kết quả chơi thử, ghi chú thiết kế, điểm thưởng move dư). GDD chỉ giữ logic của game.`)
       ]))+
       ent(t('New document','Tài liệu mới'),ul([
         t(`Created this GDD from the template.`,`Tạo tài liệu này từ template.`),
@@ -2136,7 +2091,7 @@ function view(l){
   /* ----- hero ----- */
   /* PER GAME: one legend row per part of the play-screen sketch (A to E), matching the part-A … part-E groups in fieldSVG */
   const legend=[
-    ['A',t('HUD and hint','HUD và gợi ý'),t('Pause, level, score bar toward the target, run total (Σ), hearts. A hint pill sits below.','Nút pause, số màn, thanh điểm so với mục tiêu, tổng ván (Σ), tim. Dòng gợi ý nằm ngay dưới.')],
+    ['A',t('HUD and hint','HUD và gợi ý'),t('Pause, level, and the score bar toward the target. A hint pill sits below.','Nút pause, số màn, và thanh điểm so với mục tiêu. Dòng gợi ý nằm ngay dưới.')],
     ['B',t('Tilt dial','Đồng hồ nghiêng'),t('On the pedestal. Green ±22°, yellow 22–44° (×2), red 44–64° (×3). The badge shows the multiplier.','Nằm trên chân đế. Xanh ±22°, vàng 22–44° (×2), đỏ 44–64° (×3). Huy hiệu hiện hệ số nhân.')],
     ['C',t('Scale grid','Lưới cân'),t('8 or 9 columns, 10 rows, standing on the beam. Full rows are sold.','8 hoặc 9 cột, 10 hàng, đặt trên đòn cân. Hàng đầy được bán.')],
     ['D',t('Beam and pedestal','Đòn cân và chân đế'),t('The beam tilts with the weight on each side. Past the tip limit it falls.','Đòn cân nghiêng theo cân nặng mỗi bên. Vượt ngưỡng tip thì đổ.')],
