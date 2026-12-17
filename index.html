@@ -586,6 +586,31 @@ function tapTracks(t){return [['.tap','opacity',[[0,0],[t,0],[t+.1,.9],[t+.55,0]
 function puff(cx,cy){return `<g class="smoke">${[[-9,-4,9],[10,-2,10],[0,9,11],[-3,-10,7]].map(([dx,dy,r])=>`<circle cx="${cx+dx}" cy="${cy+dy}" r="${r}" style="opacity:0"/>`).join('')}</g>`;}
 function puffTracks(t){return [['.smoke circle','transform',[[t,'scale(.3)'],[t+.6,'scale(1.4)']]],['.smoke circle','opacity',[[0,0],[t,0],[t+.15,.95],[t+.6,0]]]];}
 const DEMOS={
+  /* Block Balance demos: a small scale (8 columns) on a pedestal with the tilt dial */
+  tilt:{D:6.4, /* a box pair in the middle barely moves the needle; a rice sack at the edge swings it into red */
+    svg:()=>miniScale([[1,0,'r'],[2,0,'b'],[3,0,'g'],[4,0,'g'],[5,0,'b'],[6,0,'r']],
+      `<g class="p1" style="opacity:0">${mcell(3,1,'p')}${mcell(3,2,'p')}</g><g class="p2" style="opacity:0">${mcell(7,0,'k')}${mcell(7,1,'k')}</g>`)+
+      `<g class="x3" style="opacity:0"><rect x="88" y="0" width="24" height="13" rx="6.5" style="fill:#14321F"/>${txt(100,10,8.5,'var(--c1)','×3')}</g>`,
+    tracks:()=>[
+      ['.p1','opacity',[[0,0],[.6,0],[.7,1]]],['.p1','transform',[[.6,T(0,-60)],[1.1,T(0,0)]]],
+      ['.p2','opacity',[[0,0],[2.3,0],[2.4,1]]],['.p2','transform',[[2.3,T(0,-70)],[2.8,T(0,0)]]],
+      ['.sc','transform',[[1.1,'rotate(0deg)'],[1.5,'rotate(-1deg)'],[2.8,'rotate(-1deg)'],[3.3,'rotate(6deg)']]],
+      ['.nd','transform',[[1.1,'rotate(0deg)'],[1.5,'rotate(-6deg)'],[2.8,'rotate(-6deg)'],[3.3,'rotate(50deg)'],[3.6,'rotate(46deg)'],[3.9,'rotate(51deg)'],[4.2,'rotate(48deg)']]],
+      ['.x3','opacity',[[0,0],[3.3,0],[3.5,1]]]
+    ]},
+  saved:{D:7, /* the drop pushes the scale past the limit, the row clears and the scale comes back: Saved! ×3 */
+    svg:()=>miniScale([[0,0,'k',' r0'],[2,0,'k',' r0'],[3,0,'r',' r0'],[4,0,'b',' r0'],[5,0,'g',' r0'],[6,0,'r',' r0'],[7,0,'b',' r0'],[0,1,'k',' fl'],[0,2,'k',' fl'],[2,1,'p',' fl']],
+      `<g class="pk" style="opacity:0"><g class="r0">${mcell(1,0,'y')}</g><g class="fl">${mcell(1,1,'y')}</g></g>`)+
+      `<g class="sv" style="opacity:0">${txt(100,28,13,'var(--c3)','Saved! ×3')}</g>`,
+    tracks:()=>[
+      ['.nd','transform',[[0,'rotate(-46deg)']]],
+      ['.pk','opacity',[[0,0],[.8,0],[.9,1]]],['.pk','transform',[[.8,T(0,-70)],[1.3,T(0,0)]]],
+      ['.sc','transform',[[1.3,'rotate(-6deg)'],[1.6,'rotate(-8.5deg)'],[2.6,'rotate(-8.5deg)'],[3.2,'rotate(-3deg)']]],
+      ['.nd','transform',[[1.3,'rotate(-46deg)'],[1.6,'rotate(-68deg)'],[1.8,'rotate(-64deg)'],[2,'rotate(-69deg)'],[2.6,'rotate(-67deg)'],[3.2,'rotate(-20deg)']]],
+      ['.r0','opacity',[[2,1],[2.1,.3],[2.2,1],[2.3,.3],[2.4,1],[2.6,0]]],
+      ['.fl','transform',[[2.6,T(0,0)],[3,T(0,18)]]],
+      ['.sv','opacity',[[0,0],[2.6,0],[2.8,1],[4.4,1],[4.8,0]]],['.sv','transform',[[2.6,T(0,8)],[4.8,T(0,-8)]]]
+    ]},
   hidden:{D:6.4,
     svg:()=>dslots(12)+
       `<g class="a0">${mbox(62,74,2,3)}</g>`+
@@ -761,42 +786,121 @@ const DEMOS={
       ['.nq','transform',[[3.3,T(0,0)],[4.0,T(0,-96)]]]
     ]}
 };
+/* goods cell in the style of the game: colored crates, cream rice sacks */
+const BB={r:'var(--c1)',b:'var(--c2)',g:'var(--c3)',p:'var(--c7)',y:'var(--c4)',k:'#EFE3C2'};
+function gcell(x,y,s,k,cls){
+  const f=BB[k]||k,dark=k==='k'?'#B79F6E':'rgba(0,0,0,.28)';
+  return `<g${cls?` class="${cls}"`:''}><rect x="${x}" y="${y}" width="${s}" height="${s}" rx="${s*.18}" style="fill:${f};stroke:${dark};stroke-width:1"/>`+
+    (k==='k'?`<path d="M${x+s*.3},${y+s*.32}h${s*.4}M${x+s*.3},${y+s*.68}h${s*.4}" style="stroke:#8D7647;stroke-width:1.2"/>`
+            :`<rect x="${x+s*.2}" y="${y+s*.2}" width="${s*.6}" height="${s*.6}" rx="${s*.12}" style="fill:none;stroke:rgba(255,255,255,.35);stroke-width:1"/>`)+`</g>`;
+}
+function dialSVG(cx,cy,r,w){
+  const D=Math.PI/180,pt=a=>[(cx+r*Math.sin(a*D)).toFixed(1),(cy-r*Math.cos(a*D)).toFixed(1)];
+  const arc=(a0,a1,col)=>{const [x0,y0]=pt(a0),[x1,y1]=pt(a1);return `<path d="M${x0},${y0}A${r},${r} 0 0 1 ${x1},${y1}" style="fill:none;stroke:${col};stroke-width:${w}"/>`;};
+  return `<circle cx="${cx}" cy="${cy}" r="${r+w*.9}" style="fill:#14321F"/>`+
+    arc(-64,-44,'var(--c1)')+arc(-44,-22,'var(--c4)')+arc(-22,22,'var(--c3)')+arc(22,44,'var(--c4)')+arc(44,64,'var(--c1)');
+}
+const txt=(x,y,s,fill,str,anchor,cls)=>`<text${cls?` class="${cls}"`:''} x="${x}" y="${y}" style="font:700 ${s}px var(--display);fill:${fill};text-anchor:${anchor||'middle'}">${str}</text>`;
+
+/* hero: one turn of level 7, looping. Tracks are run by startHero() */
+const HERO_D=8,HP={x:144,y:345};
 function fieldSVG(label){
-  /* Block Balance play screen: HUD, tilt meter, scale grid on a beam, fulcrum, tray of 3 pieces */
-  const CW=22,COLS=8,ROWS=10,GX=82,GY=112;
-  const cell=(c,r,f)=>`<rect class="f${f}" x="${GX+c*CW+1}" y="${GY+(ROWS-1-r)*CW+1}" width="${CW-2}" height="${CW-2}" rx="4"/>`;
+  const S=22,GX=56,BY=340,cell=(c,r,k,cls)=>gcell(GX+c*S+1,BY-S*(r+1)+1,S-2,k,cls);
+  /* backdrop: night market */
+  let bg=`<rect x="0" y="0" width="288" height="512" style="fill:#1E2A4A"/>`+
+    `<path d="M0,92Q144,112 288,92" style="fill:none;stroke:#C9B48A;stroke-width:1"/>`;
+  for(let i=0;i<12;i++){const x=6+i*24.5,y=92+Math.sin(i/11*Math.PI)*9;bg+=`<path d="M${x},${y}h12l-6,11z" style="fill:${['var(--c1)','var(--c4)','var(--c3)','var(--c2)'][i%4]}"/>`;}
+  bg+=`<rect x="0" y="206" width="288" height="96" style="fill:#4A2E22"/>`;
+  for(let i=0;i<9;i++)bg+=`<path d="M${i*32},206h32v18a16,8 0 0 1 -32,0z" style="fill:${i%2?'#E8D9B5':'#B83A2E'}"/>`;
+  bg+=`<rect x="0" y="198" width="288" height="9" style="fill:#7A2A20"/><rect x="0" y="302" width="288" height="210" style="fill:#2E2119"/>`;
+  /* A: HUD */
+  const heart=(x,y)=>`<path d="M${x},${y+3}a3,3 0 0 1 6,0a3,3 0 0 1 6,0q0,5 -6,9q-6,-4 -6,-9z" style="fill:var(--c1)"/>`;
+  const hud=`<rect x="8" y="8" width="272" height="50" rx="12" style="fill:#8A5A32;stroke:#5E3B1F;stroke-width:2"/>`+
+    `<circle cx="30" cy="33" r="13" style="fill:#F4E3C3"/><rect x="25" y="27" width="3.5" height="12" rx="1" style="fill:#5E3B1F"/><rect x="31.5" y="27" width="3.5" height="12" rx="1" style="fill:#5E3B1F"/>`+
+    txt(52,25,11,'#fff','Level 7','start')+
+    `<rect x="52" y="32" width="146" height="14" rx="7" style="fill:#3B2716"/>`+
+    `<rect class="h-fill" x="0" y="0" width="146" height="14" rx="7" style="fill:#5BBE4B;transform:translate(52px,32px) scaleX(.2)"/>`+
+    txt(125,43,9.5,'#fff','180 / 900','middle','h-s0')+txt(125,43,9.5,'#fff','800 / 900','middle','h-s1')+
+    txt(272,25,10,'#FCE7B0','Σ 4,545','end')+heart(226,34)+heart(242,34)+heart(258,34);
+  const pill=`<rect x="22" y="64" width="244" height="18" rx="9" style="fill:#fff"/>`+txt(144,76.5,8.2,'#2B2B2B','Clear rows while it leans: ×3 — just don’t tip it!');
+  /* C: grid and goods (rotates with the beam) */
   let grid='';
-  for(let c=0;c<COLS;c++)for(let r=0;r<ROWS;r++)grid+=`<rect class="slot" x="${GX+c*CW+3}" y="${GY+(ROWS-1-r)*CW+3}" width="${CW-6}" height="${CW-6}" rx="3" style="stroke-width:.8;stroke-dasharray:2 3"/>`;
-  /* bottom rows: row 0 has a 2-cell gap in the middle, heavier goods on the left */
-  [[0,0,6],[1,0,6],[2,0,2],[5,0,2],[6,0,7],[7,0,7],
-   [0,1,6],[1,1,6],[2,1,3],[3,1,3],[4,1,3],[6,1,2],
-   [0,2,1],[1,2,1],[0,3,1]].forEach(([c,r,f])=>{grid+=cell(c,r,f);});
-  const beam=`<rect class="trackfill" x="${GX-14}" y="${GY+ROWS*CW+2}" width="${COLS*CW+28}" height="12" rx="6"/>`;
-  const fulcrum=`<path class="trackfill" d="M170,${GY+ROWS*CW+14}L146,${GY+ROWS*CW+62}H194Z"/><rect class="trackfill" x="120" y="${GY+ROWS*CW+62}" width="100" height="8" rx="4"/>`;
-  /* tilt meter: green, yellow, red zones on each side, needle leaning left */
-  const arc=(a0,a1,col)=>{const r=44,cx=170,cy=96,p=a=>[cx+r*Math.cos(a),cy-r*Math.sin(a)];const [x0,y0]=p(a0),[x1,y1]=p(a1);return `<path d="M${x0.toFixed(1)},${y0.toFixed(1)}A${r},${r} 0 0 ${a0>a1?1:0} ${x1.toFixed(1)},${y1.toFixed(1)}" style="fill:none;stroke:var(${col});stroke-width:9"/>`;};
-  const D=Math.PI/180;
-  const meter=arc(90*D,(90-.45*80)*D,'--c3')+arc((90-.45*80)*D,(90-.8*80)*D,'--c4')+arc((90-.8*80)*D,10*D,'--c1')+
-    arc(90*D,(90+.45*80)*D,'--c3')+arc((90+.45*80)*D,(90+.8*80)*D,'--c4')+arc((90+.8*80)*D,170*D,'--c1')+
-    `<line x1="170" y1="96" x2="${(170+38*Math.cos(128*D)).toFixed(1)}" y2="${(96-38*Math.sin(128*D)).toFixed(1)}" style="stroke:var(--ink);stroke-width:3;stroke-linecap:round"/><circle cx="170" cy="96" r="4" style="fill:var(--ink)"/>`;
-  const hud=`<rect class="trackfill" x="20" y="8" width="300" height="30" rx="15"/>`+
-    `<rect class="f3" x="30" y="17" width="140" height="12" rx="6"/><rect class="slot" x="30" y="17" width="210" height="12" rx="6"/>`+
-    `<rect class="trackfill" x="252" y="12" width="60" height="22" rx="11" style="opacity:.6"/>`;
-  const piece=(cells,ox,oy,f)=>cells.map(([c,r])=>`<rect class="f${f}" x="${ox+c*20}" y="${oy+r*20}" width="18" height="18" rx="4"/>`).join('');
-  const tray=`<rect class="slot" x="20" y="394" width="300" height="64" rx="14"/>`+
-    piece([[0,0],[1,0],[0,1],[1,1]],46,406,4)+piece([[0,0],[0,1],[0,2]],160,396,5)+piece([[0,0],[0,1],[1,1]],240,406,8);
-  return `<svg viewBox="0 0 340 466" role="img" aria-label="${esc(label)}">
-    <g class="part part-A">${hud}${pin(14,23,'A')}</g>
-    <g class="part part-B">${meter}${pin(112,82,'B')}</g>
-    <g transform="rotate(-4 170 ${GY+ROWS*CW+8})">
-      <g class="part part-C">${grid}${pin(GX-12,GY+20,'C')}</g>
-      <g class="part part-D">${beam}</g>
-    </g>
-    <g class="part part-D">${fulcrum}${pin(214,GY+ROWS*CW+44,'D')}</g>
-    <g class="part part-E">${tray}${pin(14,426,'E')}</g>
-  </svg>`;
+  for(let c=0;c<8;c++)for(let r=0;r<10;r++)grid+=`<rect x="${GX+c*S+.5}" y="${BY-S*(r+1)+.5}" width="${S-1}" height="${S-1}" rx="3" style="fill:none;stroke:rgba(255,255,255,.09)"/>`;
+  let rows='',fall='';
+  [0,1].forEach(r=>{[[0,'k'],[1,'k'],[2,'k'],[5,'b'],[6,'r'],[7,'b']].forEach(([c,k])=>{rows+=cell(c,r,k);});});
+  [[0,2,'r'],[1,2,'p'],[0,3,'r'],[1,3,'p']].forEach(([c,r,k])=>{fall+=cell(c,r,k);});
+  const scale=`<g class="h-scale" style="transform:translate(${HP.x}px,${HP.y}px) rotate(-7deg) translate(${-HP.x}px,${-HP.y}px)">`+
+    `<g class="part part-C">${grid}<g class="h-row">${rows}</g><g class="h-fall">${fall}</g>${pin(GX-12,BY-200,'C')}</g>`+
+    `<g class="part part-D"><rect x="32" y="${BY}" width="224" height="11" rx="5.5" style="fill:#D9542B;stroke:#8C2F14;stroke-width:1.5"/></g></g>`;
+  /* D: pedestal. B: dial, needle and multiplier badge */
+  const ped=`<path d="M118,352H170L186,414H102Z" style="fill:#2F7D4A;stroke:#1C4F2E;stroke-width:1.5"/><rect x="94" y="412" width="100" height="8" rx="4" style="fill:#1C4F2E"/>`;
+  const dial=dialSVG(144,388,22,6)+
+    `<g class="h-needle" style="transform:translate(144px,388px) rotate(-32deg)"><path d="M-2,0L0,-21L2,0Z" style="fill:#fff"/></g><circle cx="144" cy="388" r="3.5" style="fill:#fff"/>`+
+    `<g class="h-badge"><rect x="131" y="396" width="26" height="14" rx="7" style="fill:#14321F;stroke:var(--c4);stroke-width:1.2"/>${txt(144,406.5,9,'var(--c4)','×2')}</g>`;
+  /* E: pieces left, tray, the o4 piece that is dragged */
+  const piece=(cells,k,s)=>cells.map(([c,r])=>gcell(c*s,r*s,s-1,k)).join('');
+  const rot=(x,y)=>`<circle cx="${x}" cy="${y}" r="6" style="fill:none;stroke:#fff;stroke-width:1.3;opacity:.8"/><path d="M${x+4},${y-5}l1,3.5l-3.5,.5" style="fill:none;stroke:#fff;stroke-width:1.3;opacity:.8"/>`;
+  let tray=`<rect x="104" y="420" width="80" height="14" rx="7" style="fill:#FFF8E6"/>`+
+    txt(144,430,8.5,'#3B2716','9 pieces left','middle','h-p0')+txt(144,430,8.5,'#3B2716','8 pieces left','middle','h-p1')+
+    `<rect x="12" y="438" width="264" height="68" rx="14" style="fill:#151A28"/>`;
+  [20,108,196].forEach(x=>{tray+=`<rect x="${x}" y="444" width="72" height="56" rx="10" style="fill:#232A3D"/>`+rot(x+62,453);});
+  tray+=`<g style="transform:translate(130px,452px)">${piece([[0,0],[0,1],[0,2]],'b',14)}</g>`+
+        `<g style="transform:translate(218px,458px)">${piece([[0,0],[0,1],[1,1]],'p',14)}</g>`;
+  const drag=`<g class="h-piece" style="transform:translate(40px,456px)">${piece([[0,0],[1,0],[0,1],[1,1]],'g',16)}</g>`+
+    `<g class="h-finger" style="opacity:0;transform:translate(56px,472px)"><circle r="11" style="fill:rgba(255,255,255,.35);stroke:#fff;stroke-width:2"/></g>`;
+  const pop=`<g class="h-pop" style="opacity:0">${txt(150,236,18,'#FFE27A','+620')}${txt(150,254,12,'#fff','Bold ×2')}</g>`;
+  return `<svg viewBox="0 0 288 512" role="img" aria-label="${esc(label)}"><g class="h-scene">
+    ${bg}
+    <g class="part part-A">${hud}${pill}${pin(10,12,'A')}</g>
+    ${scale}
+    <g class="part part-D">${ped}${pin(196,400,'D')}</g>
+    <g class="part part-B">${dial}${pin(104,372,'B')}</g>
+    <g class="part part-E">${tray}${pin(10,446,'E')}</g>
+    ${drag}${pop}
+  </g></svg>`;
+}
+/* hero loop: the o4 piece is dragged into the gap, 2 rows clear on a yellow tilt (×2), blocks fall, the scale levels out */
+function heroTracks(){
+  const R=a=>`translate(${HP.x}px,${HP.y}px) rotate(${a}deg) translate(${-HP.x}px,${-HP.y}px)`;
+  /* target of the piece: grid cells (3..4, rows 0..1) after the -7° turn around the pivot */
+  const a=-7*Math.PI/180,dx=122-HP.x,dy=296-HP.y,tx=HP.x+dx*Math.cos(a)-dy*Math.sin(a),ty=HP.y+dx*Math.sin(a)+dy*Math.cos(a);
+  const P=(x,y,r,s)=>`translate(${x}px,${y}px) rotate(${r}deg) scale(${s})`;
+  return [
+    ['.h-scene','opacity',[[0,0],[.35,1],[HERO_D-.5,1],[HERO_D,0]]],
+    ['.h-finger','opacity',[[0,0],[.6,0],[.8,1],[2.2,1],[2.4,0]]],
+    ['.h-finger','transform',[[.8,'translate(56px,472px)'],[1,'translate(56px,472px)'],[2.2,`translate(${tx+22}px,${ty+22}px)`]]],
+    ['.h-piece','transform',[[1,P(40,456,0,1)],[1.2,P(38,452,0,1.08)],[2.2,P(tx,ty,-7,1.375)]]],
+    ['.h-piece,.h-row','opacity',[[2.4,1],[2.5,.35],[2.6,1],[2.7,.35],[2.8,1],[2.95,0]]],
+    ['.h-pop','opacity',[[2.8,0],[2.95,1],[3.9,1],[4.3,0]]],
+    ['.h-pop','transform',[[2.8,'translate(0px,10px)'],[4.3,'translate(0px,-24px)']]],
+    ['.h-fall','transform',[[3,'translate(0px,0px)'],[3.4,'translate(0px,44px)','ease-in']]],
+    ['.h-scale','transform',[[3.2,R(-7)],[4,R(-3)]]],
+    ['.h-needle','transform',[[3.2,'translate(144px,388px) rotate(-32deg)'],[4,'translate(144px,388px) rotate(-14deg)']]],
+    ['.h-badge','opacity',[[3.7,1],[3.9,0]]],
+    ['.h-fill','transform',[[2.9,'translate(52px,32px) scaleX(.2)'],[3.5,'translate(52px,32px) scaleX(.89)']]],
+    ['.h-s0','opacity',[[3.1,1],[3.2,0]]],['.h-s1','opacity',[[0,0],[3.1,0],[3.2,1]]],
+    ['.h-p0','opacity',[[2.2,1],[2.3,0]]],['.h-p1','opacity',[[0,0],[2.2,0],[2.3,1]]]
+  ];
+}
+let heroAnims=[];
+function startHero(){
+  heroAnims.forEach(a=>{try{a.cancel();}catch(e){}});heroAnims=[];
+  const f=$('#field');if(!f||!Element.prototype.animate)return;
+  heroTracks().forEach(([sel,prop,frames])=>f.querySelectorAll(sel).forEach(el=>{
+    try{heroAnims.push(el.animate(kfs(frames,prop,HERO_D),{duration:HERO_D*1000,iterations:Infinity}));}catch(e){}
+  }));
+  heroAnims.forEach(a=>{if(paused)a.pause();});
 }
 
+/* mini scale for the demos: cell(c,r) on an 8-column grid, beam at y 150, pivot (100,154), dial at (100,180) */
+function mcell(c,r,k,cls){return gcell(28+c*18+.5,150-18*(r+1)+.5,17,k,cls);}
+function miniScale(cells,extra){
+  return `<path d="M86,158H114L124,196H76Z" style="fill:#2F7D4A;stroke:#1C4F2E"/>`+dialSVG(100,182,12,4)+
+    `<g class="nd" style="transform-box:view-box;transform-origin:100px 182px"><path d="M98.6,182L100,169L101.4,182Z" style="fill:#fff"/></g>`+
+    `<g class="sc" style="transform-box:view-box;transform-origin:100px 154px;transform:rotate(${cells.some(c=>c[3])?-6:0}deg)">`+
+    cells.map(([c,r,k,cls])=>mcell(c,r,k,cls?cls.trim():'')).join('')+extra+
+    `<rect x="18" y="150" width="164" height="8" rx="4" style="fill:#D9542B;stroke:#8C2F14"/></g>`;
+}
 const f1=n=>+(+n).toFixed(1);
 /* ---------- leaderboard: 7-day bot score simulator ---------- */
 const LBS_A=184,LBS_TGT=20,LBS_H=168;
@@ -928,7 +1032,7 @@ function ceTabsUI(){
   $$('[data-ce-list]').forEach(d=>{d.hidden=d.dataset.ceList!==ceSet;});
 }
 /* ---------- page content (English, Vietnamese) ---------- */
-let paused=false;
+let paused=reduceMotion;
 function view(l){
   const vi=l==='vi';
   const t=(en,v)=>vi?v:en;
@@ -969,6 +1073,26 @@ function view(l){
 
   /* ===== 1. Game mechanics ===== */
   /* PER GAME: 1.1, 1.2, 1.4 and 1.5 describe this game's own rules. */
+  /* PER GAME: one caption per entry in DEMOS, same keys. These are the Caps Sorting captions for the example demos. */
+  const DCAP={
+    tilt:t('A box pair in the middle barely moves the needle. A rice sack in the outer column swings it into the red zone (×3).','Cặp hộp đặt ở giữa gần như không làm kim nhúc nhích. Bao gạo đặt ở cột ngoài cùng đẩy kim vào vùng đỏ (×3).'),
+    saved:t('The drop pushes the scale past the limit, but it fills the bottom row. The row clears, the blocks fall and the scale comes back: “Saved! ×3”.','Mảnh thả xuống đẩy cân vượt ngưỡng, nhưng làm đầy hàng dưới cùng. Hàng được xóa, khối rơi xuống và cân trở lại: “Saved! ×3”.'),
+    hidden:t('The box reaches the top of its queue and reveals its color.','Hộp lên tới đầu hàng chờ và hiện màu.'),
+    locked:t('Two boxes are sent, the number hits 0 and the item can be picked.','Đưa 2 hộp lên, con số về 0 và vật phẩm được nhặt.'),
+    linked:t('Both boxes reach the top, the link breaks and they can be sent.','Hai hộp cùng lên đầu hàng chờ, liên kết được gỡ và cả hai được đưa lên.'),
+    door:t('Two boxes are sent, the number hits 0 and the doors swap.','Đưa 2 hộp lên, con số về 0 và hai cửa đổi trạng thái.'),
+    lockedBox:t('Other boxes are sent until the number hits 0, then the box can go up.','Đưa các hộp khác lên tới khi con số về 0, sau đó hộp được đưa lên.'),
+    blockQueue:t('Other queues send two boxes, then the block moves to another queue.','Các hàng khác đưa 2 hộp lên, sau đó vật chặn chuyển sang hàng khác.'),
+    lockedSlot:t('A box skips the locked slot. When the number hits 0, the slot opens.','Hộp bỏ qua ô bị khóa. Khi con số về 0, ô được mở.'),
+    hand:t('The player taps a box deep in a queue. It jumps to a slot and clears at once.','Người chơi chạm vào một hộp nằm sâu trong hàng chờ. Hộp nhảy lên ô và được dọn ngay.'),
+    shuffle:t('The queues mix, and a box that matches the conveyor comes to the top.','Các hàng chờ được xáo lại, một hộp hợp màu với băng chuyền được đưa lên đầu.'),
+    magnet:t('The player taps a box in a slot. It pulls in its matching items, clears and frees the slot.','Người chơi chạm vào một hộp trong ô. Hộp hút hết vật phẩm cùng màu, biến mất và nhường lại ô.')
+  };
+  /* demo(key) shows DEMOS[key] with its DCAP caption; pass a caption as the second argument to override it */
+  const demo=(k,c)=>{const cp=c||DCAP[k]||'';return DEMOS[k]?`<figure class="demo" data-demo="${k}"><div class="demo-box"><svg viewBox="0 0 200 196" role="img" aria-label="${esc(cp.replace(/<[^>]+>/g,''))}"><g class="scene">${DEMOS[k].svg()}</g></svg>`+
+    `<button type="button" class="demo-btn" aria-pressed="false" aria-label="${esc(ui.pauseDemo)}"><svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="1.5" y="1" width="3" height="10" rx="1"/><rect x="7.5" y="1" width="3" height="10" rx="1"/></svg><svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 1.2v9.6L10.5 6z"/></svg></button></div>`+
+    `<figcaption>${cp}</figcaption></figure>`:'';};
+
   B['gameplay-overview']=
     ent(t('How it plays','Cách chơi'),ul([
       t(`Drag goods pieces from the tray onto a seesaw scale. Tap a piece to rotate it 90°.`,`Kéo mảnh hàng từ khay lên bàn cân bập bênh. Chạm mảnh để xoay 90°.`),
@@ -1008,7 +1132,7 @@ function view(l){
         ],'compact'),
       t(`The tip check uses M after row clears. A piece may push the scale past the limit if it fills rows and the clear brings the scale back under it. The game calls this “Saved! ×3”.`,`Kiểm tra đổ dùng M sau khi xóa hàng. Có thể đặt mảnh làm cân vượt ngưỡng, miễn là mảnh đó làm đầy hàng và việc xóa hàng kéo cân về dưới ngưỡng. Game gọi trường hợp này là “Saved! ×3”.`),
       t(`The ×2 / ×3 multiplier uses the highest tilt between before the placement and right after it (before clearing).`,`Hệ số ×2/×3 lấy theo mức nghiêng lớn nhất giữa trước khi đặt và ngay sau khi đặt (trước khi xóa).`)
-    ]))+
+    ]),'',demo('tilt'))+
     ent(nm('Goods (materials)','Vật liệu hàng'),
       `<p>${t('Each piece has one material. The material sets the weight of every cell of the piece. Color is decoration only.','Mỗi mảnh có một vật liệu. Vật liệu quyết định cân nặng của mọi ô trong mảnh. Màu chỉ để trang trí.')}</p>`+
       table(t('Materials','Vật liệu'),[t('Material','Vật liệu'),t('Weight per cell','Cân nặng mỗi ô'),t('Notes','Ghi chú')],[
@@ -1052,7 +1176,7 @@ function view(l){
         t(`The combo resets to 0 as soon as a placement clears no row.`,`Combo về 0 ngay khi một lượt đặt không xóa được hàng nào.`),
         t(`L is set once per placement and applies to every wave of it.`,`Hệ số L tính một lần cho cả lượt và nhân vào mọi đợt của lượt đó.`),
         t(`Example, level 1 first turn: the o4 piece fills the middle gap and clears 2 rows on a level scale. 20 (placement) + 300 (2 rows) = 320.`,`Ví dụ lượt đầu màn 1: đặt mảnh o4 vào khe giữa, xóa 2 hàng khi cân đang cân bằng. 20 (điểm đặt) + 300 (2 hàng) = 320.`)
-      ]))+
+      ]),'',demo('saved'))+
     ent(nm('Chapters and levels','Chương và màn'),
       `<p>${t('32 levels in 4 chapters of 8. The last level of each chapter (8, 16, 24, 32) is a hard level: higher target, tighter tip limit. Each chapter adds materials and shapes.','32 màn chia 4 chương, mỗi chương 8 màn. Màn cuối mỗi chương (8, 16, 24, 32) là màn khó: mục tiêu cao hơn, ngưỡng tip chặt hơn. Mỗi chương mở thêm vật liệu và hình mới.')}</p>`+
       table(t('Chapters','Các chương'),[t('Chapter','Chương'),t('Levels','Màn'),t('Columns','Cột'),t('Materials (roll weight)','Vật liệu (trọng số random)'),t('New shapes','Hình thêm'),t('Pre-filled cells','Ô rải sẵn')],[
@@ -1070,7 +1194,49 @@ function view(l){
          [13,900,16,20,29,1150,21,27],[14,950,16,20,30,1400,20,27],[15,1100,18,20,31,1450,22,27],['16★',1550,20,16,'32★',1900,24,21.6]
         ].map(r=>r.map((v,i)=>i===4?`<b>${v}</b>`:typeof v==='number'&&v>=1000?v.toLocaleString(vi?'vi-VN':'en-US'):String(v))),'compact')+
       `<p class="note">${t('★ hard level. Moves = pieces the player can place. Tip = tip limit, smaller tips more easily.','★ màn khó. Moves = số mảnh được dùng. Tip = ngưỡng đổ, càng nhỏ càng dễ đổ.')}</p>`+
-      `<p class="note">${t('Fallback for levels outside the table: target = round to 50 of (500 + 250 × chapter + 120 × position in chapter, +300 on hard levels); moves = 16 + 2 × chapter + position / 2; tip = 14 − min(4, 0.4 × position) + 2 × chapter.','Công thức dự phòng cho màn không có trong bảng: mục tiêu = làm tròn 50 của (500 + 250 × chương + 120 × vị trí trong chương, +300 nếu màn khó); moves = 16 + 2 × chương + vị trí / 2; tip = 14 − min(4, 0.4 × vị trí) + 2 × chương.')}</p>`);
+      `<p class="note">${t('Fallback for levels outside the table: target = round to 50 of (500 + 250 × chapter + 120 × position in chapter, +300 on hard levels); moves = 16 + 2 × chapter + position / 2; tip = 14 − min(4, 0.4 × position) + 2 × chapter.','Công thức dự phòng cho màn không có trong bảng: mục tiêu = làm tròn 50 của (500 + 250 × chương + 120 × vị trí trong chương, +300 nếu màn khó); moves = 16 + 2 × chương + vị trí / 2; tip = 14 − min(4, 0.4 × vị trí) + 2 × chương.')}</p>`)+
+    ent(nm('Run and rescue (playable build)','Ván chơi và cứu màn (bản playable)'),ul([
+      t(`In the playable build, a run has 3 hearts. When the hearts run out, the run ends and the run total goes to the leaderboard.`,`Ở bản playable, mỗi ván có 3 tim. Hết tim là hết ván, điểm tổng ván được gửi lên bảng xếp hạng.`),
+      t(`A run starts from the saved level (progress is kept between runs), not always from level 1.`,`Ván bắt đầu từ màn đã lưu (tiến độ được giữ giữa các ván), không phải luôn từ màn 1.`),
+      t(`Run total = sum of level scores + 15 × leftover moves of each won level.`,`Tổng ván = cộng dồn điểm màn + 15 × số move dư của mỗi màn thắng.`),
+      t(`On a loss, the player gets 1 free rescue per level: +3 moves when out of pieces, “Lift a piece” when the scale tips or there is no room (see Revive in 1.3).`,`Khi thua, người chơi được cứu miễn phí 1 lần mỗi màn: +3 move khi hết mảnh, “Lift a piece” khi cân đổ hoặc hết chỗ (xem Hồi sinh ở 1.3).`),
+      t(`No rescue (or already used): the player gives up and loses 1 heart, replays the level, and the run total goes back to its value at the start of the level.`,`Không cứu (hoặc đã dùng lượt cứu): người chơi bỏ cuộc và mất 1 tim, chơi lại màn từ đầu, tổng ván quay về mức lúc bắt đầu màn.`),
+      t(`The player can end the run from the pause menu. Challenge mode: beat the score of the friend who sent the challenge.`,`Người chơi có thể tự kết thúc ván trong menu tạm dừng. Chế độ thách bạn: vượt điểm của người gửi thách đấu.`),
+      t(`Popups seen in the build: “The scale tipped!” with “Lift a piece (Free · once per level)” and “Give up”; then “You lost a heart” with “Try again” and “End run”.`,`Popup đã thấy trong bản build: “The scale tipped!” với 2 nút “Lift a piece (Free · once per level)” và “Give up”; sau đó “You lost a heart” với “Try again” và “End run”.`),
+      t(`The build has no stars, no level map, no currency and no ads.`,`Bản build không có sao, không có bản đồ màn, không có tiền tệ hay quảng cáo.`)
+    ]))+
+    ent(nm('Playtest results','Kết quả chơi thử'),
+      `<p>${t('Level 1 played by hand; levels 2–32 played by the bot built into the game. The bot cleared all 32 levels in one run without losing a heart, used the “+3 moves” rescue 4 times (levels 20, 22, 24, 30) and scored a run total of 35,240. After level 32 the game went to “level 33” with the same settings and tray as level 1, which confirms the loop.','Màn 1 chơi tay; màn 2–32 dùng bot có sẵn trong game. Bot qua cả 32 màn trong một ván, không mất tim, dùng cứu “+3 move” 4 lần (màn 20, 22, 24, 30), tổng ván 35.240 điểm. Sau màn 32, game vào “màn 33” với đúng thông số và khay của màn 1, xác nhận vòng lặp.')}</p>`+
+      table(t('Playtest by level','Kết quả theo màn'),[t('Level','Màn'),t('Result','Kết quả'),t('Score / target','Điểm / mục tiêu'),t('Moves left','Move dư'),t('Notes','Ghi chú')],[
+        ['1–6',t('Win','Thắng'),dash,dash,t('Run total after level 6: 4,545','Tổng ván sau màn 6: 4.545')],
+        ['7',t('Win','Thắng'),'910 / 900',dash,dash],
+        ['8★',t('Win','Thắng'),'1,330 / 1,100','11',dash],
+        ['9',t('Win','Thắng'),'400 / 300','7',t('Tilt reached 93% of the limit','Nghiêng tới 93% ngưỡng')],
+        ['10–15',t('Win','Thắng'),t('target +25 to +225','vượt mục tiêu 25–225'),'2–4',dash],
+        ['16★',t('Win','Thắng'),'1,555 / 1,550','6',dash],
+        ['17–19',t('Win','Thắng'),t('target +5 to +225','vượt 5–225'),'6–8',t('Level 19 hit 100% of the limit without tipping','Màn 19 chạm 100% ngưỡng nhưng không đổ')],
+        ['20',t('Win after rescue','Thắng sau cứu'),'845 → 1,165 / 850','2',t('Out of moves 5 points short','Hết mảnh khi thiếu 5 điểm')],
+        ['21',t('Win','Thắng'),'1,000 / 1,000','5',dash],
+        ['22',t('Win after rescue','Thắng sau cứu'),'825 → 1,145 / 1,050','2',dash],
+        ['23',t('Win','Thắng'),'1,365 / 1,350','3',dash],
+        ['24★',t('Win after rescue','Thắng sau cứu'),'1,465 → 1,745 / 1,650','1',dash],
+        ['25–29',t('Win','Thắng'),t('target +5 to +870','vượt 5–870'),'2–9',dash],
+        ['30',t('Win after rescue','Thắng sau cứu'),'1,295 → 1,520 / 1,400','1',dash],
+        ['31',t('Win','Thắng'),'1,605 / 1,450','8',dash],
+        ['32★',t('Win','Thắng'),'2,500 / 1,900','1',t('8 rows, tilt up to 95%','8 hàng, nghiêng tới 95%')]
+      ],'compact')+
+      ul([
+        t(`Seen in play: level 1 first turn cleared 2 rows, score 0 → 320, as the formula says.`,`Đã thấy khi chơi: lượt đầu màn 1 xóa 2 hàng, điểm 0 → 320, đúng công thức.`),
+        t(`Level 20: “Bold ×2” with “+200” when 1 row cleared on a yellow tilt (100 × 2).`,`Màn 20: hiện “Bold ×2” kèm “+200” khi xóa 1 hàng lúc kim ở vùng vàng (100 × 2).`),
+        t(`Difficulty: for a good player the 32 levels are fairly easy. The real pressure comes from moves (4 times out of pieces), not from tipping (0 natural tips).`,`Nhận xét độ khó: với người chơi giỏi, 32 màn khá dễ. Áp lực thật sự đến từ số move (4 lần hết mảnh) hơn là từ cân đổ (0 lần đổ tự nhiên).`)
+      ]))+
+    ent(nm('Design notes','Ghi chú thiết kế'),ul([
+      t(`The core is risk for score: the more the scale tilts, the more a clear scores (×2, ×3), but the closer it is to tipping. Checking the tip after the clear creates the “save the scale” moment.`,`Cơ chế lõi là rủi ro đổi điểm: cân càng nghiêng thì xóa hàng càng nhiều điểm (×2, ×3), nhưng càng sát ngưỡng đổ. Xét đổ sau khi xóa hàng tạo ra khoảnh khắc “cứu cân” rất đã.`),
+      t(`Tilt depends only on columns, not height, so the player only reads left and right. Heavy goods in the middle barely matter; at the edge they matter 7 times more (8 columns).`,`Độ nghiêng chỉ tính theo cột, không tính theo chiều cao, nên người chơi chỉ cần nhìn trái/phải. Đặt đồ nặng ở giữa gần như không ảnh hưởng, đặt ở mép thì ảnh hưởng gấp 7 lần (lưới 8 cột).`),
+      t(`Pieces are placed freely like Block Blast, but after a clear there is block gravity, so chains happen like in falling-block games.`,`Mảnh được đặt tự do kiểu Block Blast, nhưng sau khi xóa hàng thì có trọng lực theo khối, nên có chuỗi xóa giống game rơi khối.`),
+      t(`The tray is dealt fairly: at least 1 safe move when it is dealt. But after the first piece, the 2 left may only have tipping moves. The no-room check ignores tipping, so the player is then forced to place and tip.`,`Khay được sinh công bằng: luôn có ít nhất 1 nước an toàn lúc sinh. Nhưng sau khi dùng mảnh đầu, 2 mảnh còn lại có thể chỉ còn nước làm đổ. Kiểm tra “hết chỗ” không xét đổ, nên khi đó người chơi bị ép phải đặt và đổ.`),
+      t(`The game has a move-scoring bot (points, row fill, holes, height, bumpiness, tilt), used for the demo screen and hints. It is a good tool for automatic difficulty tuning.`,`Game có sẵn một bot chấm điểm nước đi (điểm ăn, độ đầy hàng, hố, chiều cao, độ gồ ghề, độ nghiêng), dùng cho màn demo và gợi ý. Đây là công cụ tốt để cân bằng độ khó tự động.`)
+    ]));
 
   /* FIXED: 1.3 is shared logic across projects. Keep it as it is and only change the numbers. */
 
@@ -1215,23 +1381,6 @@ function view(l){
         t(`Ad or purchase fails: back to the popup. Input locked while the rescue plays.`,`Quảng cáo hoặc giao dịch lỗi: quay lại popup. Khóa thao tác khi đang cứu cân.`)
       ])));
 
-  /* PER GAME: one caption per entry in DEMOS, same keys. These are the Caps Sorting captions for the example demos. */
-  const DCAP={
-    hidden:t('The box reaches the top of its queue and reveals its color.','Hộp lên tới đầu hàng chờ và hiện màu.'),
-    locked:t('Two boxes are sent, the number hits 0 and the item can be picked.','Đưa 2 hộp lên, con số về 0 và vật phẩm được nhặt.'),
-    linked:t('Both boxes reach the top, the link breaks and they can be sent.','Hai hộp cùng lên đầu hàng chờ, liên kết được gỡ và cả hai được đưa lên.'),
-    door:t('Two boxes are sent, the number hits 0 and the doors swap.','Đưa 2 hộp lên, con số về 0 và hai cửa đổi trạng thái.'),
-    lockedBox:t('Other boxes are sent until the number hits 0, then the box can go up.','Đưa các hộp khác lên tới khi con số về 0, sau đó hộp được đưa lên.'),
-    blockQueue:t('Other queues send two boxes, then the block moves to another queue.','Các hàng khác đưa 2 hộp lên, sau đó vật chặn chuyển sang hàng khác.'),
-    lockedSlot:t('A box skips the locked slot. When the number hits 0, the slot opens.','Hộp bỏ qua ô bị khóa. Khi con số về 0, ô được mở.'),
-    hand:t('The player taps a box deep in a queue. It jumps to a slot and clears at once.','Người chơi chạm vào một hộp nằm sâu trong hàng chờ. Hộp nhảy lên ô và được dọn ngay.'),
-    shuffle:t('The queues mix, and a box that matches the conveyor comes to the top.','Các hàng chờ được xáo lại, một hộp hợp màu với băng chuyền được đưa lên đầu.'),
-    magnet:t('The player taps a box in a slot. It pulls in its matching items, clears and frees the slot.','Người chơi chạm vào một hộp trong ô. Hộp hút hết vật phẩm cùng màu, biến mất và nhường lại ô.')
-  };
-  /* demo(key) shows DEMOS[key] with its DCAP caption; pass a caption as the second argument to override it */
-  const demo=(k,c)=>{const cp=c||DCAP[k]||'';return DEMOS[k]?`<figure class="demo" data-demo="${k}"><div class="demo-box"><svg viewBox="0 0 200 196" role="img" aria-label="${esc(cp.replace(/<[^>]+>/g,''))}"><g class="scene">${DEMOS[k].svg()}</g></svg>`+
-    `<button type="button" class="demo-btn" aria-pressed="false" aria-label="${esc(ui.pauseDemo)}"><svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="1.5" y="1" width="3" height="10" rx="1"/><rect x="7.5" y="1" width="3" height="10" rx="1"/></svg><svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 1.2v9.6L10.5 6z"/></svg></button></div>`+
-    `<figcaption>${cp}</figcaption></figure>`:'';};
   const fsSee=`<a href="#lock-fail-safe">${t('See “Fail-safe”.','Xem mục “Cơ chế chống kẹt”.')}</a>`;
   const fsLine=(en,vi)=>`<b>${t('Fail-safe','Chống kẹt')}:</b> ${t(en,vi)} ${fsSee}`;
   /* PER GAME: one ent per element: ent(N.key, ul([...rules]), unlock(level), demo('key')) */
@@ -1972,6 +2121,11 @@ function view(l){
   const day=(title,body)=>`<div class="sub"><h3><span>${title}</span></h3>${body}</div>`;
   B['change-note']=`<p class="sec-intro">${t('Changes made to this GDD, newest day first.','Các thay đổi của tài liệu này, ngày mới nhất ở trên cùng.')}</p>`+
     day(t('17 Dec 2026','17/12/2026'),
+      ent(t('Play-screen sketch and demos','Hình màn chơi và minh họa'),ul([
+        t(`Redrew the play-screen sketch with the game's layout (HUD and hint, grid on the beam, pedestal with the tilt dial, tray) and made it move: one turn with a ×2 clear.`,`Vẽ lại hình màn chơi theo bố cục game gốc (HUD và gợi ý, lưới trên đòn cân, chân đế có đồng hồ nghiêng, khay) và cho chạy chuyển động: một lượt xóa hàng ×2.`),
+        t(`Added 2 demos in 1.2: tilt by column, and “Saved! ×3”.`,`Thêm 2 minh họa ở 1.2: độ nghiêng theo cột, và “Saved! ×3”.`),
+        t(`Added the rest of the logic doc to 1.2: run and rescue in the playable build, playtest results, design notes.`,`Thêm phần còn lại của doc logic vào 1.2: ván chơi và cứu màn ở bản playable, kết quả chơi thử, ghi chú thiết kế.`)
+      ]))+
       ent(t('New document','Tài liệu mới'),ul([
         t(`Created this GDD from the template.`,`Tạo tài liệu này từ template.`),
         t(`Game rules (1.1, 1.2, 2.3) come from the Seesaw Market logic doc: scale and tilt, materials, pieces, scoring, 32 levels.`,`Luật chơi (1.1, 1.2, 2.3) lấy từ doc logic Seesaw Market: cân và độ nghiêng, vật liệu, mảnh hàng, điểm, 32 màn.`),
@@ -1982,11 +2136,11 @@ function view(l){
   /* ----- hero ----- */
   /* PER GAME: one legend row per part of the play-screen sketch (A to E), matching the part-A … part-E groups in fieldSVG */
   const legend=[
-    ['A',t('HUD','HUD'),t('Level score toward the target, and moves left.','Điểm màn so với mục tiêu, và số move còn lại.')],
-    ['B',t('Tilt meter','Kim cân'),t('Green, yellow and red zones. Yellow clears ×2, red ×3.','Vùng xanh, vàng, đỏ. Vàng xóa hàng ×2, đỏ ×3.')],
-    ['C',t('Scale grid','Lưới cân'),t('8 or 9 columns, 10 rows. Full rows are sold.','8 hoặc 9 cột, 10 hàng. Hàng đầy được bán.')],
-    ['D',t('Beam and fulcrum','Đòn cân và trụ'),t('The beam tilts with the weight on each side. Past the tip limit it falls.','Đòn cân nghiêng theo cân nặng mỗi bên. Vượt ngưỡng tip thì đổ.')],
-    ['E',t('Tray','Khay'),t('3 pieces. Tap to rotate, drag onto the scale.','3 mảnh. Chạm để xoay, kéo lên cân.')]
+    ['A',t('HUD and hint','HUD và gợi ý'),t('Pause, level, score bar toward the target, run total (Σ), hearts. A hint pill sits below.','Nút pause, số màn, thanh điểm so với mục tiêu, tổng ván (Σ), tim. Dòng gợi ý nằm ngay dưới.')],
+    ['B',t('Tilt dial','Đồng hồ nghiêng'),t('On the pedestal. Green ±22°, yellow 22–44° (×2), red 44–64° (×3). The badge shows the multiplier.','Nằm trên chân đế. Xanh ±22°, vàng 22–44° (×2), đỏ 44–64° (×3). Huy hiệu hiện hệ số nhân.')],
+    ['C',t('Scale grid','Lưới cân'),t('8 or 9 columns, 10 rows, standing on the beam. Full rows are sold.','8 hoặc 9 cột, 10 hàng, đặt trên đòn cân. Hàng đầy được bán.')],
+    ['D',t('Beam and pedestal','Đòn cân và chân đế'),t('The beam tilts with the weight on each side. Past the tip limit it falls.','Đòn cân nghiêng theo cân nặng mỗi bên. Vượt ngưỡng tip thì đổ.')],
+    ['E',t('Tray','Khay'),t('“N pieces left”, then 3 pieces, each with a rotate button. Drag onto the scale.','Dòng “N pieces left”, rồi 3 mảnh, mỗi mảnh có nút xoay. Kéo lên cân.')]
   ];
   const hero=`<div class="hero" id="top" data-sec="top" data-spy="top">
     <div>
@@ -1997,10 +2151,10 @@ function view(l){
       <ul class="legend">${legend.map(g=>`<li><button type="button" data-part="${g[0]}" aria-pressed="false"><span class="pinl" data-nosearch>${g[0]}</span><span><b>${g[1]}</b><span class="d">${g[2]}</span></span></button></li>`).join('')}</ul>
     </div>
     <figure class="field${paused?' paused':''}" id="field">
-      <div class="field-box">${fieldSVG(t('Sketch of the play screen: HUD on top, tilt meter below it, a grid of goods on a tilted seesaw beam, and a tray of 3 pieces at the bottom.','Hình minh họa màn chơi: HUD ở trên, kim cân bên dưới, lưới hàng hóa trên đòn cân bập bênh đang nghiêng, và khay 3 mảnh ở dưới cùng.'))}</div>
+      <div class="field-box">${fieldSVG(t('Sketch of the play screen, laid out like the game: HUD and hint on top, a grid of goods on a tilted seesaw beam, a green pedestal with the tilt dial, and a tray of 3 pieces at the bottom. A piece is dragged into the gap and 2 rows clear.','Hình minh họa màn chơi, bố cục như trong game: HUD và dòng gợi ý ở trên, lưới hàng hóa trên đòn cân đang nghiêng, chân đế xanh có đồng hồ nghiêng, và khay 3 mảnh ở dưới cùng. Một mảnh được kéo vào khe và xóa 2 hàng.'))}</div>
       <div class="field-foot"><button type="button" class="pause" id="pauseBtn">${paused?ui.play:ui.pause}</button></div>
-      <figcaption>${t(`Sketch of level 1: the scale leans left, and the o4 piece fits the gap in the bottom row.`,
-                       `Minh họa màn 1: cân đang nghiêng trái, mảnh o4 vừa khe ở hàng dưới cùng.`)}</figcaption>
+      <figcaption>${t(`One turn: the scale leans left in the yellow zone. The o4 piece fills the gap, 2 rows clear for ×2 (“Bold ×2”), the blocks above fall and the scale levels out.`,
+                       `Một lượt: cân nghiêng trái ở vùng vàng. Mảnh o4 lấp khe, xóa 2 hàng được ×2 (“Bold ×2”), khối phía trên rơi xuống và cân về gần thăng bằng.`)}</figcaption>
     </figure>
   </div>`;
 
@@ -2252,6 +2406,7 @@ function render(){
   runSearch(false);
   spy();
   startDemos();
+  startHero();
   lbsUI();
   ceTabsUI();
 }
@@ -2292,7 +2447,7 @@ document.addEventListener('click',e=>{
   const db=tg.closest('.demo-btn');
   if(db){const st=db.closest('.demo')._demo;const on=db.getAttribute('aria-pressed')!=='true';db.setAttribute('aria-pressed',on?'true':'false');db.setAttribute('aria-label',on?UI[lang].playDemo:UI[lang].pauseDemo);if(st){st.user=on;applyDemo(st);}return;}
   const pb=tg.closest('#pauseBtn');
-  if(pb){paused=!paused;$('#field').classList.toggle('paused',paused);pb.textContent=paused?UI[lang].play:UI[lang].pause;return;}
+  if(pb){paused=!paused;$('#field').classList.toggle('paused',paused);heroAnims.forEach(a=>{try{if(paused)a.pause();else a.play();}catch(e){}});pb.textContent=paused?UI[lang].play:UI[lang].pause;return;}
   const lg=tg.closest('.legend button');
   if(lg){
     const was=lg.getAttribute('aria-pressed')==='true';
