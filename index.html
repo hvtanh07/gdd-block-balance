@@ -894,6 +894,25 @@ function miniScale(cells,extra){
     cells.map(([c,r,k,cls])=>mcell(c,r,k,cls?cls.trim():'')).join('')+extra+
     `<rect x="18" y="150" width="164" height="8" rx="4" style="fill:#D9542B;stroke:#8C2F14"/></g>`;
 }
+/* the 16 piece shapes, cells as in the game code ([column,row]) */
+const SHAPES={m1:[[0,0]],d2:[[0,0],[1,0]],i3:[[0,0],[1,0],[2,0]],l3:[[0,0],[1,0],[0,1]],
+  i4:[[0,0],[1,0],[2,0],[3,0]],o4:[[0,0],[1,0],[0,1],[1,1]],t4:[[0,0],[1,0],[2,0],[1,1]],l4:[[0,0],[1,0],[2,0],[2,1]],
+  j4:[[0,0],[1,0],[2,0],[0,1]],s4:[[0,0],[1,0],[1,1],[2,1]],z4:[[1,0],[2,0],[0,1],[1,1]],
+  i5:[[0,0],[1,0],[2,0],[3,0],[4,0]],p5:[[0,0],[1,0],[0,1],[1,1],[0,2]],u5:[[0,0],[1,0],[2,0],[0,1],[2,1]],
+  v5:[[0,0],[1,0],[2,0],[0,1],[0,2]],x5:[[1,0],[0,1],[1,1],[2,1],[1,2]]};
+function shapesSVG(){
+  const keys=Object.keys(SHAPES),TW=78,TH=92,C=13,cols=8,ks=['r','b','g','p','y','k'];
+  let g='';
+  keys.forEach((k,i)=>{
+    const cells=SHAPES[k],w=Math.max(...cells.map(c=>c[0]))+1,h=Math.max(...cells.map(c=>c[1]))+1;
+    const x0=(i%cols)*TW,y0=Math.floor(i/cols)*TH,ox=x0+(TW-w*C)/2,oy=y0+6+(65-h*C)/2,unused=k==='x5';
+    g+=`<g${unused?' style="opacity:.4"':''}><rect x="${x0+3}" y="${y0+3}" width="${TW-6}" height="${TH-6}" rx="10" style="fill:var(--tint)"/>`+
+      cells.map(([c,r])=>gcell(ox+c*C,oy+r*C,C-1,ks[i%ks.length])).join('')+
+      txt(x0+TW/2,y0+TH-12,11,'var(--ink)',k+(unused?' *':''))+`</g>`;
+  });
+  return `<svg viewBox="0 0 ${cols*TW} ${2*TH}" role="img" aria-label="16 piece shapes: ${keys.join(', ')}" style="display:block;width:100%;max-width:640px;height:auto;margin:10px 0 4px">${g}</svg>`+
+    `<p class="note">* x5: ${lang==='vi'?'có trong code, không được chia.':'in the code, never dealt.'}</p>`;
+}
 const f1=n=>+(+n).toFixed(1);
 /* ---------- leaderboard: 7-day bot score simulator ---------- */
 const LBS_A=184,LBS_TGT=20,LBS_H=168;
@@ -1109,7 +1128,7 @@ function view(l){
 
   B['main-game-mechanics']=
     ent(nm('Scale and tilt','Bàn cân và độ nghiêng'),ul([
-      t(`The scale is a grid on a seesaw beam: 8 columns (chapters 1–2) or 9 columns (chapters 3–4), 10 rows.`,`Bàn cân là lưới đặt trên đòn bập bênh: 8 cột (chương 1–2) hoặc 9 cột (chương 3–4), cao 10 hàng.`),
+      t(`The scale is a grid on a seesaw beam: 8 or 9 columns (set per level), 10 rows.`,`Bàn cân là lưới đặt trên đòn bập bênh: 8 hoặc 9 cột (theo từng màn), cao 10 hàng.`),
       t(`The tilt is the moment around the middle of the scale:`,`Độ nghiêng là mô-men lực quanh điểm giữa cân:`)+
         `<p><code>M = Σ ${t('weight','cân nặng')} × (c + 0.5 − W / 2)</code></p>`+
         t(`c is the column index (0 on the left), W the number of columns. M < 0 tilts left, M > 0 tilts right.`,`c là chỉ số cột (0 ở trái), W là số cột. M âm là nghiêng trái, M dương là nghiêng phải.`),
@@ -1128,17 +1147,17 @@ function view(l){
     ent(nm('Goods (materials)','Vật liệu hàng'),
       `<p>${t('Each piece has one material. The material sets the weight of every cell of the piece. Color is decoration only.','Mỗi mảnh có một vật liệu. Vật liệu quyết định cân nặng của mọi ô trong mảnh. Màu chỉ để trang trí.')}</p>`+
       table(t('Materials','Vật liệu'),[t('Material','Vật liệu'),t('Weight per cell','Cân nặng mỗi ô'),t('Notes','Ghi chú')],[
-        [nm('Bamboo basket','Thúng tre'),'0.5',t('Light. From chapter 2 (level 9).','Nhẹ. Có từ chương 2 (màn 9).')],
+        [nm('Bamboo basket','Thúng tre'),'0.5',t('Light.','Nhẹ.')],
         [nm('Box','Hộp'),'1',t('Default.','Mặc định.')],
-        [nm('Rice sack','Bao gạo'),'2',t('From level 4.','Có từ màn 4.')],
-        [nm('Clay jar','Chum sành'),'3',t('Chapter 4 only (level 25+).','Chỉ chương 4 (từ màn 25).')],
-        [nm('Brass weight','Quả cân đồng'),'3',t('Always a 1-cell piece. From chapter 3 (level 17).','Luôn là mảnh 1 ô. Có từ chương 3 (màn 17).')]
+        [nm('Rice sack','Bao gạo'),'2',dash],
+        [nm('Clay jar','Chum sành'),'3',dash],
+        [nm('Brass weight','Quả cân đồng'),'3',t('Always a 1-cell piece.','Luôn là mảnh 1 ô.')]
       ],'compact'))+
     ent(nm('Pieces and tray','Mảnh hàng và khay'),ul([
-      t(`16 shapes: 1 cell (m1), domino (d2), 3 cells (i3, l3), tetrominoes (i4, o4, t4, l4, j4, s4, z4), pentominoes (i5, p5, u5, v5).`,`16 hình: 1 ô (m1), domino (d2), 3 ô (i3, l3), tetromino (i4, o4, t4, l4, j4, s4, z4), pentomino (i5, p5, u5, v5).`),
+      t(`16 shapes in the code: 1 cell (m1), domino (d2), 3 cells (i3, l3), tetrominoes (i4, o4, t4, l4, j4, s4, z4), pentominoes (i5, p5, u5, v5, x5). x5 is defined but never dealt.`,`Code có 16 hình: 1 ô (m1), domino (d2), 3 ô (i3, l3), tetromino (i4, o4, t4, l4, j4, s4, z4), pentomino (i5, p5, u5, v5, x5). x5 có trong code nhưng không bao giờ được chia.`)+shapesSVG(),
       t(`Making a piece:`,`Cách sinh một mảnh:`)+ol([
-        t(`Roll the material from the chapter's weight table.`,`Random vật liệu theo bảng trọng số của chương.`),
-        t(`Brass weight → shape is always m1. Otherwise roll the shape from the chapter's shape weights.`,`Ra quả cân đồng → hình luôn là m1. Nếu không, random hình theo bảng trọng số hình của chương.`),
+        t(`Roll the material from the level's material weights.`,`Random vật liệu theo bảng trọng số vật liệu của màn.`),
+        t(`Brass weight → shape is always m1. Otherwise roll the shape from the level's shape weights.`,`Ra quả cân đồng → hình luôn là m1. Nếu không, random hình theo bảng trọng số hình của màn.`),
         t(`Roll the starting rotation (0–3).`,`Random hướng xoay ban đầu (0–3).`)
       ]),
       t(`The tray always has 3 pieces. A new set comes only after all 3 are used.`,`Khay luôn có 3 mảnh. Dùng hết cả 3 mới ra bộ mới.`),
@@ -1169,24 +1188,11 @@ function view(l){
         t(`L is set once per placement and applies to every wave of it.`,`Hệ số L tính một lần cho cả lượt và nhân vào mọi đợt của lượt đó.`),
         t(`Example, level 1 first turn: the o4 piece fills the middle gap and clears 2 rows on a level scale. 20 (placement) + 300 (2 rows) = 320.`,`Ví dụ lượt đầu màn 1: đặt mảnh o4 vào khe giữa, xóa 2 hàng khi cân đang cân bằng. 20 (điểm đặt) + 300 (2 hàng) = 320.`)
       ]),'',demo('saved'))+
-    ent(nm('Chapters and levels','Chương và màn'),
-      `<p>${t('32 levels in 4 chapters of 8. The last level of each chapter (8, 16, 24, 32) is a hard level: higher target, tighter tip limit. Each chapter adds materials and shapes.','32 màn chia 4 chương, mỗi chương 8 màn. Màn cuối mỗi chương (8, 16, 24, 32) là màn khó: mục tiêu cao hơn, ngưỡng tip chặt hơn. Mỗi chương mở thêm vật liệu và hình mới.')}</p>`+
-      table(t('Chapters','Các chương'),[t('Chapter','Chương'),t('Levels','Màn'),t('Columns','Cột'),t('Materials (roll weight)','Vật liệu (trọng số random)'),t('New shapes','Hình thêm'),t('Pre-filled cells','Ô rải sẵn')],[
-        [nm('1. Morning Market','1. Chợ sáng'),'1–8','8',t('1–3: box only. 4–8: box 1.5, rice 0.6','1–3: chỉ hộp. 4–8: hộp 1.5, gạo 0.6'),'d2, i3, l3, o4, t4, l4, j4, i4, m1',t('Levels 1–4: designed layouts','Màn 1–4: đặt sẵn theo thiết kế')],
-        [nm('2. Noon Market','2. Chợ trưa'),'9–16','8',t('basket 1, box 1.4, rice 1','thúng 1, hộp 1.4, gạo 1'),'s4, z4','0'],
-        [nm('3. Afternoon Market','3. Chợ chiều'),'17–24','9',t('basket 1, box 1.4, rice 1, brass 0.35','thúng 1, hộp 1.4, gạo 1, đồng 0.35'),'p5, u5',t('10 (not level 17)','10 (trừ màn 17)')],
-        [nm('4. Night Market','4. Chợ đêm'),'25–32','9',t('basket 1, box 1.2, rice 1, jar 0.7, brass 0.3','thúng 1, hộp 1.2, gạo 1, chum 0.7, đồng 0.3'),'p5, u5, v5, i5',t('12 (not level 25)','12 (trừ màn 25)')]
-      ],'wide')+
-      `<p>${t('Chapter 1 shape weights: d2 1, i3 2, l3 2, o4 2, t4 2, l4 2, j4 2, i4 1.5, m1 0.6. s4 and z4: 1.6 each. Pentominoes: 0.5–1.','Trọng số hình chương 1: d2 1, i3 2, l3 2, o4 2, t4 2, l4 2, j4 2, i4 1.5, m1 0.6. s4 và z4: 1.6 mỗi hình. Pentomino: 0.5–1.')}</p>`+
-      `<p>${t('Pre-filled cells (chapters 3–4): random cells in the 3 bottom rows, with no full row and |M| ≤ 30% of the tip limit.','Ô rải sẵn (chương 3–4): ô ngẫu nhiên ở 3 hàng dưới, với điều kiện không có hàng nào đầy và |M| ≤ 30% ngưỡng tip.')}</p>`+
-      table(t('Level parameters','Thông số từng màn'),[t('Level','Màn'),t('Target','Mục tiêu'),t('Moves','Moves'),t('Tip','Tip'),t('Level','Màn'),t('Target','Mục tiêu'),t('Moves','Moves'),t('Tip','Tip')],
-        [[1,450,10,30,17,300,14,26],[2,500,8,30,18,450,14,26],[3,550,16,30,19,700,16,26],[4,1050,10,30,20,850,16,26],
-         [5,400,14,24,21,1000,18,26],[6,450,14,21,22,1050,18,26],[7,900,16,18,23,1350,20,26],['8★',1100,18,14.4,'24★',1650,22,20.8],
-         [9,300,12,20,25,450,16,27],[10,450,12,20,26,600,16,27],[11,550,14,20,27,1050,18,27],[12,650,14,20,28,1100,22,27],
-         [13,900,16,20,29,1150,21,27],[14,950,16,20,30,1400,20,27],[15,1100,18,20,31,1450,22,27],['16★',1550,20,16,'32★',1900,24,21.6]
-        ].map(r=>r.map((v,i)=>i===4?`<b>${v}</b>`:typeof v==='number'&&v>=1000?v.toLocaleString(vi?'vi-VN':'en-US'):String(v))),'compact')+
-      `<p class="note">${t('★ hard level. Moves = pieces the player can place. Tip = tip limit, smaller tips more easily.','★ màn khó. Moves = số mảnh được dùng. Tip = ngưỡng đổ, càng nhỏ càng dễ đổ.')}</p>`+
-      `<p class="note">${t('Fallback for levels outside the table: target = round to 50 of (500 + 250 × chapter + 120 × position in chapter, +300 on hard levels); moves = 16 + 2 × chapter + position / 2; tip = 14 − min(4, 0.4 × position) + 2 × chapter.','Công thức dự phòng cho màn không có trong bảng: mục tiêu = làm tròn 50 của (500 + 250 × chương + 120 × vị trí trong chương, +300 nếu màn khó); moves = 16 + 2 × chương + vị trí / 2; tip = 14 − min(4, 0.4 × vị trí) + 2 × chương.')}</p>`);
+    ent(nm('Level parameters','Thông số màn'),ul([
+      t(`Each level sets: grid width (8 or 9 columns), target score, moves, tip limit, material weights, shape weights, and pre-filled cells.`,`Mỗi màn có: độ rộng lưới (8 hoặc 9 cột), điểm mục tiêu, số move, ngưỡng tip, trọng số vật liệu, trọng số hình và số ô rải sẵn.`),
+      t(`Pre-filled cells are random cells in the 3 bottom rows, with no full row and |M| ≤ 30% of the tip limit.`,`Ô rải sẵn là các ô ngẫu nhiên ở 3 hàng dưới, với điều kiện không có hàng nào đầy và |M| ≤ 30% ngưỡng tip.`),
+      t(`Level design and the values of each level: TBD.`,`Thiết kế màn và thông số từng màn: TBD.`)
+    ]));
 
   /* FIXED: 1.3 is shared logic across projects. Keep it as it is and only change the numbers. */
 
@@ -1293,14 +1299,14 @@ function view(l){
       lead(t(`After the last level, earlier levels replay. The level number keeps counting up.`,
              `Sau màn cuối, game cho chơi lại các màn trước. Số màn vẫn tăng dần.`))+
       tiles([
-        ['32',t('Last level','Màn cuối cùng')],
-        ['1',t('Loop starts from','Bắt đầu lặp từ màn')],
-        ['32',t('Levels per loop (1–32)','Số màn mỗi vòng (1–32)')]
+        ['40',t('Last level','Màn cuối cùng')],
+        ['21',t('Loop starts from','Bắt đầu lặp từ màn')],
+        ['20',t('Levels per loop (21–40)','Số màn mỗi vòng (21–40)')]
       ])+
       panel(t('Level mapping','Cách tính màn'),
-        `<p><code>${t('content level = 1 + (shown level − 33) mod 32, for shown ≥ 33','màn nội dung = 1 + (màn hiển thị − 33) mod 32, khi hiển thị ≥ 33')}</code></p>`+
-        table(t('Level loop back examples','Ví dụ lặp lại màn'),[t('Shown level','Màn hiển thị'),'32','33','34','…','64','65'],
-          [[t('Content level','Màn nội dung'),'32','1','2','…','32','1']],'compact'))+
+        `<p><code>${t('content level = 21 + (shown level − 41) mod 20, for shown ≥ 41','màn nội dung = 21 + (màn hiển thị − 41) mod 20, khi hiển thị ≥ 41')}</code></p>`+
+        table(t('Level loop back examples','Ví dụ lặp lại màn'),[t('Shown level','Màn hiển thị'),'40','41','42','…','60','61'],
+          [[t('Content level','Màn nội dung'),'40','21','22','…','40','21']],'compact'))+
       panel(t('Rules','Quy tắc'),ul([
         t(`All UI and level checks (offers, Skip Level, remote config) use the shown level.`,`Mọi giao diện và điều kiện theo màn (ưu đãi, Bỏ qua màn, cấu hình từ xa) dùng màn hiển thị.`),
         t(`Looped levels play like any level: same rewards, bonus, hearts, revive.`,`Màn lặp chơi như mọi màn: cùng thưởng, thưởng thêm, tim, hồi sinh.`),
@@ -1412,9 +1418,9 @@ function view(l){
       [lvl(2),t('Rotate','Xoay mảnh'),popup('Tap a piece<br>to rotate it!','Chạm mảnh để xoay!')],
       [lvl(3),t('Balance','Cân bằng'),popup('Keep the scale<br>balanced!','Giữ cân thăng bằng!')],
       [lvl(4),t('Tilt bonus (×2 / ×3)','Nghiêng ăn điểm (×2 / ×3)'),popup('Clear rows on a tilt<br>for ×2 and ×3!','Xóa hàng lúc nghiêng<br>được ×2, ×3!')],
-      [lvl(9),nm('Bamboo basket','Thúng tre'),popup('Baskets are light!','Thúng tre rất nhẹ!')],
-      [lvl(17),nm('Brass weight','Quả cân đồng'),popup('Brass weights<br>are heavy!','Quả cân đồng rất nặng!')],
-      [lvl(25),nm('Clay jar','Chum sành'),popup('Jars are heavy!','Chum sành rất nặng!')]
+      [lvl('TBD'),nm('Bamboo basket','Thúng tre'),popup('Baskets are light!','Thúng tre rất nhẹ!')],
+      [lvl('TBD'),nm('Brass weight','Quả cân đồng'),popup('Brass weights<br>are heavy!','Quả cân đồng rất nặng!')],
+      [lvl('TBD'),nm('Clay jar','Chum sành'),popup('Jars are heavy!','Chum sành rất nặng!')]
     ]);
 
   /* PER GAME: one row per element, in unlock order */
@@ -1428,10 +1434,7 @@ function view(l){
     [1,t('First tutorial: drag and drop','Hướng dẫn đầu tiên: kéo thả'),'ftue','ftue-steps','FTUE'],
     [2,t('Rotate','Xoay mảnh'),'ftue','ftue-steps','FTUE'],
     [3,t('Balance','Cân bằng'),'ftue','ftue-steps','FTUE'],
-    [4,t('Tilt bonus, rice sack','Nghiêng ăn điểm, bao gạo'),'ftue','ftue-steps','FTUE'],
-    [9,t('Bamboo basket','Thúng tre'),'ftue','main-game-mechanics',t('Material','Vật liệu')],
-    [17,t('Brass weight','Quả cân đồng'),'ftue','main-game-mechanics',t('Material','Vật liệu')],
-    [25,t('Clay jar','Chum sành'),'ftue','main-game-mechanics',t('Material','Vật liệu')]
+    [4,t('Tilt bonus','Nghiêng ăn điểm'),'ftue','ftue-steps','FTUE']
   ];
   B['ftue--tutorial:after']=`<div class="glance">
     <h4>${t('Unlock order at a glance','Thứ tự mở khóa theo màn')}</h4>
@@ -1441,7 +1444,7 @@ function view(l){
 
   /* ===== 3. Object set & animation ===== */
   /* PER GAME */
-  B['game-concept']=`<p>${t('A Vietnamese country market. The player is a stall keeper who loads goods onto an old seesaw scale and sells full rows. The 4 chapters follow the market day: Morning, Noon, Afternoon and Night Market. Concept art: TBD.','Chợ quê Việt Nam. Người chơi là người bán hàng, xếp hàng hóa lên chiếc cân bập bênh cũ và bán từng hàng đầy. 4 chương đi theo một ngày chợ: Chợ sáng, Chợ trưa, Chợ chiều và Chợ đêm. Concept art: TBD.')}</p>`;
+  B['game-concept']=`<p>${t('A Vietnamese country market. The player is a stall keeper who loads goods onto an old seesaw scale and sells full rows. Concept art: TBD.','Chợ quê Việt Nam. Người chơi là người bán hàng, xếp hàng hóa lên chiếc cân bập bênh cũ và bán từng hàng đầy. Concept art: TBD.')}</p>`;
 
   const colors=[t('Red','Đỏ'),t('Blue','Xanh dương'),t('Green','Xanh lá'),t('Yellow','Vàng'),t('Pink','Hồng'),t('Orange','Cam'),t('Purple','Tím'),t('Cyan','Xanh ngọc')];
   const anim=n=>t('Animation '+n,'Chuyển động '+n);
@@ -1522,8 +1525,8 @@ function view(l){
       ['revive_max_ads_per_attempt',t('Max revives by ad in one attempt','Số lần hồi sinh bằng quảng cáo tối đa trong một lượt chơi'),'1',t('count','lần')]
     ])+
     rc(t('Level loop back','Lặp lại màn chơi'),[
-      ['level_loop_last_level',t('Last level. After it, the game loops back.','Màn cuối cùng. Sau màn này, game quay lại lặp màn.'),'32',t('level','màn')],
-      ['level_loop_start_level',t('Level the loop starts from','Màn bắt đầu vòng lặp'),'1',t('level','màn')]
+      ['level_loop_last_level',t('Last level. After it, the game loops back.','Màn cuối cùng. Sau màn này, game quay lại lặp màn.'),'40',t('level','màn')],
+      ['level_loop_start_level',t('Level the loop starts from','Màn bắt đầu vòng lặp'),'21',t('level','màn')]
     ])+
     rc(t('Lives','Mạng'),[
       ['lives_max',t('Maximum lives','Số mạng tối đa'),'5',lives],
@@ -2074,13 +2077,15 @@ function view(l){
       ent(t('Play-screen sketch and demos','Hình màn chơi và minh họa'),ul([
         t(`Redrew the play-screen sketch with the game's layout (HUD and hint, grid on the beam, pedestal with the tilt dial, tray) and made it move: one turn with a ×2 clear.`,`Vẽ lại hình màn chơi theo bố cục game gốc (HUD và gợi ý, lưới trên đòn cân, chân đế có đồng hồ nghiêng, khay) và cho chạy chuyển động: một lượt xóa hàng ×2.`),
         t(`Added 2 demos in 1.2: tilt by column, and “Saved! ×3”.`,`Thêm 2 minh họa ở 1.2: độ nghiêng theo cột, và “Saved! ×3”.`),
+        t(`Drew all 16 piece shapes in 1.2 “Pieces and tray”.`,`Vẽ đủ 16 hình mảnh ở mục 1.2 “Mảnh hàng và khay”.`),
+        t(`Removed the demo's chapters and 32-level table. 1.2 now lists only the parameters a level sets (values TBD). Level loop back (1.3, 5) uses the template values again. Material intro levels in 2.3: TBD.`,`Bỏ phần chương và bảng 32 màn của bản demo. Mục 1.2 chỉ còn các thông số mỗi màn cần có (giá trị TBD). Lặp màn (1.3, 5) dùng lại giá trị của template. Màn giới thiệu vật liệu ở 2.3: TBD.`),
         t(`Removed the information taken from playing the demo (run structure of the playable build, playtest results, design notes, leftover-move bonus). The GDD keeps only the game's logic.`,`Bỏ các thông tin lấy từ chơi thử bản demo (cấu trúc ván của bản playable, kết quả chơi thử, ghi chú thiết kế, điểm thưởng move dư). GDD chỉ giữ logic của game.`)
       ]))+
       ent(t('New document','Tài liệu mới'),ul([
         t(`Created this GDD from the template.`,`Tạo tài liệu này từ template.`),
-        t(`Game rules (1.1, 1.2, 2.3) come from the Seesaw Market logic doc: scale and tilt, materials, pieces, scoring, 32 levels.`,`Luật chơi (1.1, 1.2, 2.3) lấy từ doc logic Seesaw Market: cân và độ nghiêng, vật liệu, mảnh hàng, điểm, 32 màn.`),
+        t(`Game rules (1.1, 1.2, 2.3) come from the Seesaw Market logic doc: scale and tilt, materials, pieces, scoring.`,`Luật chơi (1.1, 1.2, 2.3) lấy từ doc logic Seesaw Market: cân và độ nghiêng, vật liệu, mảnh hàng, điểm.`),
         t(`Elements and boosters (1.4, 1.5, 2.4, 2.5, 3.3, 3.4) are left empty, to be added later.`,`Element và booster (1.4, 1.5, 2.4, 2.5, 3.3, 3.4) để trống, sẽ bổ sung sau.`),
-        t(`1.3: level loop set to 32 levels from level 1. Revive uses the game's own rescue (+3 moves, Lift a piece). RV Slot is not used.`,`1.3: lặp màn đổi thành 32 màn, lặp từ màn 1. Hồi sinh dùng cách cứu riêng của game (+3 move, Lift a piece). RV Slot chưa áp dụng.`)
+        t(`1.3: Revive uses the game's own rescue (+3 moves, Lift a piece). RV Slot is not used.`,`1.3: Hồi sinh dùng cách cứu riêng của game (+3 move, Lift a piece). RV Slot chưa áp dụng.`)
       ])));
 
   /* ----- hero ----- */
