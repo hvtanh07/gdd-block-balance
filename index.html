@@ -1547,7 +1547,7 @@ function view(l){
     ]),unlock(7),demo('wrapped'))+
     ent(N.el2,ul([
       t(`A pre-filled cell holding a chest. The level places it.`,`Ô rải sẵn có chứa rương. Màn chơi đặt sẵn.`),
-      t(`It counts as a filled cell and falls with gravity like a 1-cell block. Weight: TBD.`,`Rương tính là ô đã đầy, rơi theo trọng lực như khối 1 ô. Cân nặng: TBD.`),
+      t(`It counts as a filled cell and falls with gravity like a 1-cell block. Weight: 1 (same as a box).`,`Rương tính là ô đã đầy, rơi theo trọng lực như khối 1 ô. Cân nặng: 1 (bằng một hộp).`),
       t(`When its row clears, the chest is collected and flies to the chest counter in the HUD.`,`Khi hàng của rương được xóa, rương được nhặt và bay lên bộ đếm rương trên HUD.`),
       t(`Level goal: collect every chest (for example 0/3), instead of the target score. Number of chests: set in the level config.`,`Mục tiêu màn: nhặt đủ số rương (ví dụ 0/3), thay cho điểm mục tiêu. Số rương: thiết lập trong level config.`),
       t(`Check order: tip is checked first, then the level is won as soon as the last chest is collected.`,`Thứ tự kiểm tra: xét đổ trước, sau đó thắng ngay khi nhặt rương cuối cùng.`)
@@ -2365,6 +2365,7 @@ function view(l){
     day(t('17 Dec 2026','17/12/2026'),
       ent(t('Answers to the open TBDs','Trả lời các mục TBD'),ul([
         t(`Unlock levels: ${P.bo1} 3, ${P.bo2} 6, ${P.el1} 7, ${P.bo3} 9, ${P.el2} 12, ${P.el3} 17, ${P.el4} 22. Material intros (2.3): bamboo basket 5, clay jar 10, brass weight 14.`,`Màn mở khóa: ${P.bo1} 3, ${P.bo2} 6, ${P.el1} 7, ${P.bo3} 9, ${P.el2} 12, ${P.el3} 17, ${P.el4} 22. Màn giới thiệu vật liệu (2.3): thúng tre 5, chum sành 10, quả cân đồng 14.`),
+        t(`${P.el2} weight: 1.`,`Cân nặng ${P.el2}: 1.`),
         t(`Needed piece: priority Clear → Fill → Balance. Balance needs |M| to drop by at least 1.`,`Mảnh cần thiết: ưu tiên Xóa hàng → Lấp chỗ trống → Cân bằng. Cân bằng cần |M| giảm tối thiểu 1.`),
         t(`${P.bo2} now lasts 15 seconds instead of N placements. The ${P.bo3} row scores no points.`,`${P.bo2} giờ kéo dài 15 giây thay vì N lượt đặt. Hàng xóa bằng ${P.bo3} không được cộng điểm.`),
         t(`Level values, element counts and positions, chests per level and element rates come from the level config.`,`Thông số màn, số lượng và vị trí element, số rương mỗi màn và tỉ lệ element lấy từ level config.`),
