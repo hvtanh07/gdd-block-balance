@@ -802,6 +802,138 @@ function dialSVG(cx,cy,r,w){
 }
 const txt=(x,y,s,fill,str,anchor,cls)=>`<text${cls?` class="${cls}"`:''} x="${x}" y="${y}" style="font:700 ${s}px var(--display);fill:${fill};text-anchor:${anchor||'middle'}">${str}</text>`;
 
+/* element and booster demos for Block Balance */
+function tapAt(cx,cy,cls){return `<circle class="tap ${cls}" cx="${cx}" cy="${cy}" r="15" style="opacity:0"/>`;}
+function tapAtTracks(sel,t){return [[sel,'opacity',[[0,0],[t,0],[t+.1,.9],[t+.55,0]]],[sel,'transform',[[t,'scale(.5)'],[t+.55,'scale(1.35)']]]];}
+function flashTracks(sel,t){return [[sel,'opacity',[[0,1],[t,1],[t+.1,.3],[t+.2,1],[t+.3,.3],[t+.4,1],[t+.6,0]]]];}
+const ICON={
+  shuffle:(x,y)=>`<path d="M${x-7},${y-3}h11l-3,-3M${x+7},${y+3}h-11l3,3" style="fill:none;stroke:#3A2A0A;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"/>`,
+  brace:(x,y)=>`<path d="M${x-7},${y+5}H${x+7}L${x+5},${y-5}H${x-3}Z" style="fill:#8B5A2B;stroke:#3A2A0A;stroke-width:1.2"/>`,
+  clear:(x,y)=>[-8,-2.5,3].map(dx=>`<rect x="${x+dx}" y="${y-2.5}" width="5" height="5" rx="1" style="fill:#3A2A0A"/>`).join('')+`<path d="M${x-9},${y-6}L${x+9},${y+6}" style="stroke:var(--c1);stroke-width:2"/>`
+};
+function boBtn(cx,cy,k){return `<g><circle cx="${cx}" cy="${cy}" r="13" style="fill:var(--c4);stroke:rgba(0,0,0,.35);stroke-width:1.2"/>${ICON[k](cx,cy)}</g>`;}
+function chestCell(x,y,s){return `<rect x="${x}" y="${y}" width="${s}" height="${s}" rx="${s*.18}" style="fill:#9A6232;stroke:#5E3B1F;stroke-width:1"/><rect x="${x}" y="${y+s*.36}" width="${s}" height="${s*.16}" style="fill:#E0B43C"/><rect x="${x+s*.4}" y="${y+s*.3}" width="${s*.2}" height="${s*.32}" rx="1" style="fill:#E0B43C;stroke:#5E3B1F;stroke-width:.6"/>`;}
+function wedge(x0,cls){return `<path class="${cls}" d="M${x0},196H${x0+18}L${x0+16},165H${x0+2}Z" style="fill:#8B5A2B;stroke:#4E3216;stroke-width:1.2;opacity:0"/>`;}
+const JAR='#7B4A2E';
+Object.assign(DEMOS,{
+  wrapped:{D:6.4, /* the drop fills the row; the wrapped cell loses its tarp and stays */
+    svg:()=>miniScale([[0,0,'r',' r0'],[1,0,'b',' r0'],[2,0,'g',' r0'],[3,0,'y'],[4,0,'b',' r0'],[5,0,'r',' r0'],[1,1,'g',' fl'],[4,1,'y',' fl']],
+      `<g class="tarp"><rect x="81.5" y="131.5" width="19" height="19" rx="3" style="fill:#8B6A43;stroke:#4E3A22;stroke-width:1"/><path d="M83,133L99,149M99,133L83,149" style="stroke:#D9C49A;stroke-width:1.6"/></g>`+
+      `<g class="pk" style="opacity:0"><g class="r0">${mcell(6,0,'b')}${mcell(7,0,'p')}</g></g>`+puff(91,141),-2,-14)+
+      `<g class="sv" style="opacity:0">${txt(100,34,13,'var(--c3)','+100')}</g>`,
+    tracks:()=>[
+      ['.pk','opacity',[[0,0],[.8,0],[.9,1]]],['.pk','transform',[[.8,T(0,-70)],[1.3,T(0,0)]]],
+      ['.sc','transform',[[0,'rotate(-2deg)'],[1.3,'rotate(-2deg)'],[1.6,'rotate(1.5deg)'],[2.6,'rotate(1.5deg)'],[3.1,'rotate(0deg)']]],
+      ['.nd','transform',[[0,'rotate(-14deg)'],[1.3,'rotate(-14deg)'],[1.6,'rotate(10deg)'],[2.6,'rotate(10deg)'],[3.1,'rotate(0deg)']]],
+      ...flashTracks('.r0',1.8),
+      ['.tarp','opacity',[[0,1],[1.8,1],[1.9,.4],[2,1],[2.1,.4],[2.2,1],[2.5,0]]],['.tarp','transform',[[2.2,T(0,0)],[2.6,T(0,-16)]]],
+      ...puffTracks(2.25),
+      ['.fl','transform',[[2.6,T(0,0)],[3,T(0,18)]]],
+      ['.sv','opacity',[[0,0],[2.4,0],[2.6,1],[4,1],[4.4,0]]],['.sv','transform',[[2.4,T(0,8)],[4.4,T(0,-8)]]]
+    ]},
+  chest:{D:6.4, /* the chest's row clears and the chest flies to the HUD counter */
+    svg:()=>`<rect x="64" y="6" width="72" height="24" rx="12" style="fill:#14321F"/>`+chestCell(74,11,14)+
+      `<g class="c0">${txt(114,23,11,'#fff','0/3')}</g><g class="c1" style="opacity:0">${txt(114,23,11,'var(--c4)','1/3')}</g>`+
+      miniScale([[0,0,'r',' r0'],[1,0,'b',' r0'],[3,0,'g',' r0'],[4,0,'y',' r0'],[5,0,'b',' r0'],[6,0,'r',' r0'],[4,1,'p',' fl']],
+      `<g class="chest">${chestCell(64.5,132.5,17)}</g><g class="pk" style="opacity:0"><g class="r0">${mcell(7,0,'g')}</g></g>`,-3,-20),
+    tracks:()=>[
+      ['.pk','opacity',[[0,0],[.8,0],[.9,1]]],['.pk','transform',[[.8,T(0,-70)],[1.3,T(0,0)]]],
+      ['.sc','transform',[[0,'rotate(-3deg)'],[1.3,'rotate(-3deg)'],[1.6,'rotate(0deg)']]],
+      ['.nd','transform',[[0,'rotate(-20deg)'],[1.3,'rotate(-20deg)'],[1.6,'rotate(0deg)']]],
+      ...flashTracks('.r0',1.8),
+      ['.chest','transform',[[2.2,T(0,0,1)],[2.4,T(0,-6,1.3)],[3.1,T(16,-123,.8)]]],['.chest','opacity',[[0,1],[3.05,1],[3.15,0]]],
+      ['.fl','transform',[[2.5,T(0,0)],[2.9,T(0,18)]]],
+      ['.c0','opacity',[[0,1],[3.1,1],[3.15,0]]],['.c1','opacity',[[0,0],[3.1,0],[3.15,1]]],
+      ['.c1','transform',[[3.1,'scale(1.4)'],[3.4,'scale(1)']]]
+    ]},
+  mystery:{D:6.6, /* a "?" piece: no tilt preview while dragged, the material shows on drop */
+    svg:()=>miniScale([[1,0,'r'],[2,0,'b'],[3,0,'g'],[4,0,'g'],[5,0,'b'],[6,0,'r']],
+      `<g class="mk" style="opacity:0">${mcell(0,0,JAR)}${mcell(0,1,JAR)}<g class="cv"><rect x="27.5" y="113.5" width="19" height="37" rx="4" style="fill:#9A9184;stroke:#5E574C;stroke-width:1"/>${txt(37,137,15,'#fff','?')}</g></g>`+puff(37,132),0,0)+
+      `<g class="wl" style="opacity:0">${txt(100,30,11,'var(--ink)',lang==='vi'?'Chum sành':'Clay jar')}</g>`+
+      `<g class="x3" style="opacity:0"><rect x="88" y="38" width="24" height="13" rx="6.5" style="fill:#14321F"/>${txt(100,48,8.5,'var(--c1)','×3')}</g>`,
+    tracks:()=>[
+      ['.mk','opacity',[[0,0],[.3,0],[.5,1]]],['.mk','transform',[[.9,T(62,-100)],[1.05,T(62,-104)],[1.8,T(0,0)]]],
+      ['.cv','opacity',[[0,1],[1.95,1],[2.15,0]]],
+      ...puffTracks(1.85),
+      ['.sc','transform',[[2.1,'rotate(0deg)'],[2.6,'rotate(-6deg)']]],
+      ['.nd','transform',[[2.1,'rotate(0deg)'],[2.6,'rotate(-50deg)'],[2.9,'rotate(-46deg)'],[3.2,'rotate(-51deg)'],[3.5,'rotate(-48deg)']]],
+      ['.wl','opacity',[[0,0],[2.1,0],[2.3,1]]],
+      ['.x3','opacity',[[0,0],[2.7,0],[2.9,1]]]
+    ]},
+  tied:{D:6.8, /* tapping a tied piece only shakes it; it is placed as dealt */
+    svg:()=>miniScale([[0,0,'r',' r0'],[1,0,'b',' r0'],[2,0,'g',' r0'],[3,0,'y',' r0'],[6,0,'b',' r0'],[7,0,'r',' r0']],
+      `<g class="tp"><g class="tw"><g class="r0">${mcell(4,0,'p')}${mcell(5,0,'p')}</g><g class="fl">${mcell(4,1,'p')}</g>`+
+      `<g class="rope"><path d="M98,141H138M109,112V151" style="stroke:#C9A15A;stroke-width:2.4"/><circle cx="109" cy="141" r="3.2" style="fill:#C9A15A;stroke:#7A5A26;stroke-width:1"/></g></g></g>`,0,0)+
+      `<g class="nr" style="opacity:0">${txt(122,30,15,'var(--ink)','↻')}<path d="M113,16L131,34" style="stroke:var(--c1);stroke-width:2.2"/></g>`+tapAt(82,42,'ta')+
+      `<g class="sv" style="opacity:0">${txt(100,34,13,'var(--c3)','+100')}</g>`,
+    tracks:()=>[
+      ['.tp','transform',[[0,T(-36,-90)],[2.1,T(-36,-90)],[2.9,T(0,0)]]],
+      ...tapAtTracks('.ta',.8),
+      ['.tw','transform',[[.9,'rotate(0deg)'],[1,'rotate(-9deg)'],[1.12,'rotate(8deg)'],[1.24,'rotate(-6deg)'],[1.36,'rotate(4deg)'],[1.5,'rotate(0deg)']]],
+      ['.nr','opacity',[[0,0],[.95,0],[1.05,1],[1.8,1],[2,0]]],
+      ['.rope','opacity',[[0,1],[2.9,1],[3.1,0]]],
+      ...flashTracks('.r0',3.2),
+      ['.fl','transform',[[3.9,T(0,0)],[4.3,T(0,18)]]],
+      ['.sv','opacity',[[0,0],[3.7,0],[3.9,1],[5,1],[5.4,0]]],['.sv','transform',[[3.7,T(0,8)],[5.4,T(0,-8)]]]
+    ]},
+  bbShuffle:{D:7, /* the tray gets new pieces; one fits the gap */
+    svg:()=>[6,60,114].map(x=>`<rect x="${x}" y="8" width="50" height="44" rx="9" style="fill:var(--tint);stroke:var(--line)"/>`).join('')+
+      `<g class="old">${gcell(21,20,9,'r')}${gcell(31,20,9,'r')}${gcell(21,30,9,'r')}${gcell(31,30,9,'r')}</g>`+
+      `<g class="old">${gcell(70,20,9,'g')}${gcell(80,20,9,'g')}${gcell(90,20,9,'g')}${gcell(80,30,9,'g')}</g>`+
+      `<g class="old">${gcell(134,15,9,'b')}${gcell(134,25,9,'b')}${gcell(134,35,9,'b')}</g>`+
+      `<g class="nw" style="transform:scale(0)">${gcell(26,25,9,'y')}</g>`+
+      `<g class="nw" style="transform:scale(0)">${gcell(129,20,9,'p')}${gcell(139,20,9,'p')}${gcell(129,30,9,'p')}</g>`+
+      boBtn(184,72,'shuffle')+tapAt(184,72,'ta')+
+      miniScale([[0,0,'r',' r0'],[1,0,'b',' r0'],[2,0,'g',' r0'],[3,0,'y',' r0'],[4,0,'b',' r0'],[5,0,'r',' r0'],[1,1,'g',' fl'],[2,1,'r',' fl']],
+      `<g class="mv" style="transform:scale(0)"><g class="r0">${mcell(6,0,'b')}${mcell(7,0,'b')}</g></g>`,-3,-20),
+    tracks:()=>[
+      ...tapAtTracks('.ta',.8),
+      ['.old','transform',[[1,'scale(1)'],[1.3,'scale(0)']]],
+      ['.nw','transform',[[0,'scale(0)'],[1.4,'scale(0)'],[1.7,'scale(1)']]],
+      ['.mv','transform',[[0,T(-69,-111,0)],[1.4,T(-69,-111,0)],[1.7,T(-69,-111,.6)],[2.4,T(-69,-111,.6)],[3.1,T(0,0,1)]]],
+      ['.sc','transform',[[0,'rotate(-3deg)'],[3.1,'rotate(-3deg)'],[3.4,'rotate(0deg)']]],
+      ['.nd','transform',[[0,'rotate(-20deg)'],[3.1,'rotate(-20deg)'],[3.4,'rotate(0deg)']]],
+      ...flashTracks('.r0',3.5),
+      ['.fl','transform',[[4.2,T(0,0)],[4.6,T(0,18)]]]
+    ]},
+  brace:{D:6.8, /* wedges hold the scale past the tip limit; placements left 3 -> 2 */
+    svg:()=>wedge(44,'wgL')+wedge(138,'wgR')+
+      `<g class="bc" style="opacity:0"><rect x="74" y="8" width="52" height="22" rx="11" style="fill:#14321F"/>${ICON.brace(90,19)}`+
+      `<g class="b3">${txt(110,23,11,'#fff','3')}</g><g class="b2" style="opacity:0">${txt(110,23,11,'var(--c4)','2')}</g></g>`+
+      boBtn(184,22,'brace')+tapAt(184,22,'ta')+
+      miniScale([[1,0,'r'],[2,0,'b'],[3,0,'g'],[4,0,'g'],[5,0,'b'],[6,0,'r'],[7,0,'k']],
+      `<g class="pk" style="opacity:0">${mcell(7,1,'k')}${mcell(7,2,'k')}</g>`,2,15),
+    tracks:()=>[
+      ...tapAtTracks('.ta',.7),
+      ['.wgL','opacity',[[0,0],[1,0],[1.1,1]]],['.wgL','transform',[[1,T(-30,0)],[1.4,T(0,0)]]],
+      ['.wgR','opacity',[[0,0],[1,0],[1.1,1]]],['.wgR','transform',[[1,T(30,0)],[1.4,T(0,0)]]],
+      ['.bc','opacity',[[0,0],[1.3,0],[1.5,1]]],
+      ['.pk','opacity',[[0,0],[2,0],[2.1,1]]],['.pk','transform',[[2,T(0,-70)],[2.5,T(0,0)]]],
+      ['.sc','transform',[[0,'rotate(2deg)'],[2.5,'rotate(2deg)'],[2.8,'rotate(7.6deg)'],[2.95,'rotate(6.6deg)'],[3.1,'rotate(7.2deg)'],[3.25,'rotate(7deg)']]],
+      ['.nd','transform',[[0,'rotate(15deg)'],[2.5,'rotate(15deg)'],[2.8,'rotate(80deg)'],[3,'rotate(72deg)'],[3.2,'rotate(77deg)'],[3.4,'rotate(75deg)']]],
+      ['.b3','opacity',[[0,1],[2.9,1],[2.95,0]]],['.b2','opacity',[[0,0],[2.9,0],[2.95,1]]],
+      ['.b2','transform',[[2.9,'scale(1.5)'],[3.2,'scale(1)']]]
+    ]},
+  clearRow:{D:6.6, /* the player picks a row; it clears and the blocks above fall */
+    svg:()=>boBtn(184,22,'clear')+
+      miniScale([[0,0,'r'],[1,0,'b'],[2,0,'g'],[4,0,'y'],[5,0,'b'],[6,0,'r'],[7,0,'g'],
+        [0,1,'k',' r1'],[1,1,'k',' r1'],[2,1,'p',' r1'],[5,1,'b',' r1'],[1,2,'y',' fl'],[2,2,'r',' fl']],
+      [0,1,2].map(r=>`<rect class="hl" x="26" y="${150-18*(r+1)-.5}" width="148" height="19" rx="4" style="fill:none;stroke:var(--c4);stroke-width:1.5;opacity:0"/>`).join('')+
+      `<rect class="hs" x="26" y="113.5" width="148" height="19" rx="4" style="fill:rgba(242,201,76,.3);stroke:var(--c4);stroke-width:2.6;opacity:0"/>`+puff(60,123),-5,-40)+
+      tapAt(184,22,'ta')+tapAt(110,123,'tb'),
+    tracks:()=>[
+      ...tapAtTracks('.ta',.7),
+      ['.hl','opacity',[[0,0],[1,0],[1.2,.9],[1.9,.9],[2.1,0]]],
+      ...tapAtTracks('.tb',1.8),
+      ['.hs','opacity',[[0,0],[1.9,0],[2,1],[2.4,1],[2.6,0]]],
+      ...flashTracks('.r1',2.1),
+      ...puffTracks(2.5),
+      ['.fl','transform',[[2.8,T(0,0)],[3.1,T(0,18)]]],
+      ['.sc','transform',[[0,'rotate(-5deg)'],[2.7,'rotate(-5deg)'],[3.3,'rotate(-1deg)']]],
+      ['.nd','transform',[[0,'rotate(-40deg)'],[2.7,'rotate(-40deg)'],[3.3,'rotate(-8deg)']]]
+    ]}
+});
+
 /* hero: one turn of level 7, looping. Tracks are run by startHero() */
 const HERO_D=8,HP={x:144,y:345};
 function fieldSVG(label){
@@ -887,10 +1019,10 @@ function startHero(){
 
 /* mini scale for the demos: cell(c,r) on an 8-column grid, beam at y 150, pivot (100,154), dial at (100,180) */
 function mcell(c,r,k,cls){return gcell(28+c*18+.5,150-18*(r+1)+.5,17,k,cls);}
-function miniScale(cells,extra){
+function miniScale(cells,extra,rot,ndl){
   return `<path d="M86,158H114L124,196H76Z" style="fill:#2F7D4A;stroke:#1C4F2E"/>`+dialSVG(100,182,12,4)+
-    `<g class="nd" style="transform-box:view-box;transform-origin:100px 182px"><path d="M98.6,182L100,169L101.4,182Z" style="fill:#fff"/></g>`+
-    `<g class="sc" style="transform-box:view-box;transform-origin:100px 154px;transform:rotate(${cells.some(c=>c[3])?-6:0}deg)">`+
+    `<g class="nd" style="transform-box:view-box;transform-origin:100px 182px;transform:rotate(${ndl||0}deg)"><path d="M98.6,182L100,169L101.4,182Z" style="fill:#fff"/></g>`+
+    `<g class="sc" style="transform-box:view-box;transform-origin:100px 154px;transform:rotate(${rot!=null?rot:cells.some(c=>c[3])?-6:0}deg)">`+
     cells.map(([c,r,k,cls])=>mcell(c,r,k,cls?cls.trim():'')).join('')+extra+
     `<rect x="18" y="150" width="164" height="8" rx="4" style="fill:#D9542B;stroke:#8C2F14"/></g>`;
 }
@@ -1070,16 +1202,14 @@ function view(l){
 
   /* names reused across sections: rename to the game's elements and boosters, add or remove keys as needed */
   const N={
-    /* Block Balance has no elements or boosters yet: generic names until they are designed */
-    el1:nm('Element 1','Yếu tố 1'),el2:nm('Element 2','Yếu tố 2'),
-    bo1:nm('Booster 1','Booster 1'),bo2:nm('Booster 2','Booster 2'),bo3:nm('Booster 3','Booster 3')
+    el1:nm('Wrapped goods','Hàng bọc bạt'),el2:nm('Hidden chest','Rương hàng ẩn'),el3:nm('Mystery sack','Bao hàng bí ẩn'),el4:nm('Tied piece','Mảnh buộc dây'),
+    bo1:nm('Shuffle','Đổi khay'),bo2:nm('Brace','Chèn cân'),bo3:nm('Clear','Xóa 1 hàng')
   };
   const P={ /* plain names for running text and tables */
-    el1:t('Element 1','Yếu tố 1'),el2:t('Element 2','Yếu tố 2'),
-    bo1:t('Booster 1','Booster 1'),bo2:t('Booster 2','Booster 2'),bo3:t('Booster 3','Booster 3')
+    el1:t('Wrapped goods','Hàng bọc bạt'),el2:t('Hidden chest','Rương hàng ẩn'),el3:t('Mystery sack','Bao hàng bí ẩn'),el4:t('Tied piece','Mảnh buộc dây'),
+    bo1:t('Shuffle','Đổi khay'),bo2:t('Brace','Chèn cân'),bo3:t('Clear','Xóa 1 hàng')
   };
   const withEl=t('With elements','Khi gặp yếu tố đặc biệt');
-  const later=t('Block Balance has none yet. To be added later.','Game chưa có. Sẽ bổ sung sau.');
 
   const B={};
 
@@ -1089,6 +1219,13 @@ function view(l){
   const DCAP={
     tilt:t('A box pair in the middle barely moves the needle. A rice sack in the outer column swings it into the red zone (×3).','Cặp hộp đặt ở giữa gần như không làm kim nhúc nhích. Bao gạo đặt ở cột ngoài cùng đẩy kim vào vùng đỏ (×3).'),
     saved:t('The drop pushes the scale past the limit, but it fills the bottom row. The row clears, the blocks fall and the scale comes back: “Saved! ×3”.','Mảnh thả xuống đẩy cân vượt ngưỡng, nhưng làm đầy hàng dưới cùng. Hàng được xóa, khối rơi xuống và cân trở lại: “Saved! ×3”.'),
+    wrapped:t('The drop fills the row. The row clears, but the wrapped cell only loses its tarp and stays.','Mảnh thả xuống làm đầy hàng. Hàng được xóa, nhưng ô bọc bạt chỉ mất lớp bạt và vẫn ở lại.'),
+    chest:t('The row with the chest clears. The chest flies to the HUD counter: 0/3 → 1/3.','Hàng có rương được xóa. Rương bay lên bộ đếm trên HUD: 0/3 → 1/3.'),
+    mystery:t('The “?” piece shows no tilt preview while dragged. On drop it opens: a clay jar, and the scale swings into the red zone.','Mảnh “?” không báo trước độ nghiêng khi kéo. Thả xuống mới mở ra: chum sành, cân lệch vào vùng đỏ.'),
+    tied:t('Tapping the tied piece only shakes it. It is placed as dealt, fills the gap and the row clears.','Chạm vào mảnh buộc dây chỉ làm nó rung. Mảnh được đặt theo hướng có sẵn, lấp khe và hàng được xóa.'),
+    bbShuffle:t('The tray gets new pieces. One of them fits the gap, and the row clears.','Khay đổi sang mảnh mới. Một mảnh vừa khe trống và hàng được xóa.'),
+    brace:t('Wedges hold the scale. A heavy drop pushes the needle past red, but the scale does not tip. Placements left: 3 → 2.','Chèn gỗ giữ cân. Mảnh nặng đẩy kim vượt vùng đỏ nhưng cân không đổ. Số lượt còn lại: 3 → 2.'),
+    clearRow:t('The player picks the middle row. It clears, the blocks above fall and the scale levels out.','Người chơi chọn hàng giữa. Hàng bị xóa, khối phía trên rơi xuống và cân về gần thăng bằng.'),
     hidden:t('The box reaches the top of its queue and reveals its color.','Hộp lên tới đầu hàng chờ và hiện màu.'),
     locked:t('Two boxes are sent, the number hits 0 and the item can be picked.','Đưa 2 hộp lên, con số về 0 và vật phẩm được nhặt.'),
     linked:t('Both boxes reach the top, the link breaks and they can be sent.','Hai hộp cùng lên đầu hàng chờ, liên kết được gỡ và cả hai được đưa lên.'),
@@ -1361,10 +1498,66 @@ function view(l){
   const fsSee=`<a href="#lock-fail-safe">${t('See “Fail-safe”.','Xem mục “Cơ chế chống kẹt”.')}</a>`;
   const fsLine=(en,vi)=>`<b>${t('Fail-safe','Chống kẹt')}:</b> ${t(en,vi)} ${fsSee}`;
   /* PER GAME: one ent per element: ent(N.key, ul([...rules]), unlock(level), demo('key')) */
-  B['elements-mechanics']=`<p>${later}</p>`;
+  B['elements-mechanics']=
+    ent(N.el1,ul([
+      t(`A pre-filled cell wrapped in a tarp. The level places it. It is never dealt in the tray.`,`Ô hàng rải sẵn được bọc bạt. Màn chơi đặt sẵn, không xuất hiện trong khay.`),
+      t(`It counts as a filled cell and weighs as its material. It is a 1-cell block and falls with gravity like other blocks.`,`Ô bọc bạt tính là ô đã đầy, cân nặng theo vật liệu của nó. Đây là khối 1 ô, rơi theo trọng lực như các khối khác.`),
+      t(`First time its row clears: the other cells clear, the tarp comes off and the cell stays.`,`Lần đầu hàng của nó được xóa: các ô khác bị xóa, bạt bị gỡ và ô hàng vẫn ở lại.`),
+      t(`After that it is a normal cell. It clears with its row the next time.`,`Sau đó nó là ô hàng bình thường, bị xóa ở lần xóa hàng tiếp theo.`),
+      t(`Both clears score as normal row clears.`,`Cả hai lần xóa đều tính điểm như xóa hàng bình thường.`),
+      t(`Number and position per level: TBD.`,`Số lượng và vị trí theo từng màn: TBD.`)
+    ]),unlock('TBD'),demo('wrapped'))+
+    ent(N.el2,ul([
+      t(`A pre-filled cell holding a chest. The level places it.`,`Ô rải sẵn có chứa rương. Màn chơi đặt sẵn.`),
+      t(`It counts as a filled cell and falls with gravity like a 1-cell block. Weight: TBD.`,`Rương tính là ô đã đầy, rơi theo trọng lực như khối 1 ô. Cân nặng: TBD.`),
+      t(`When its row clears, the chest is collected and flies to the chest counter in the HUD.`,`Khi hàng của rương được xóa, rương được nhặt và bay lên bộ đếm rương trên HUD.`),
+      t(`Level goal: collect every chest (for example 0/3), instead of the target score. Number of chests per level: TBD.`,`Mục tiêu màn: nhặt đủ số rương (ví dụ 0/3), thay cho điểm mục tiêu. Số rương mỗi màn: TBD.`),
+      t(`Check order: tip is checked first, then the level is won as soon as the last chest is collected.`,`Thứ tự kiểm tra: xét đổ trước, sau đó thắng ngay khi nhặt rương cuối cùng.`)
+    ]),unlock('TBD'),demo('chest'))+
+    ent(N.el3,ul([
+      t(`A tray piece under a “?” sack. The shape shows, the material is hidden.`,`Mảnh trong khay được trùm bao “?”. Thấy được hình, không thấy vật liệu.`),
+      t(`The material is rolled when the set is dealt, from the level's material weights and seed, like any piece. Only the look hides it.`,`Vật liệu được random lúc ra bộ mảnh, theo trọng số vật liệu và seed của màn như mọi mảnh. Chỉ phần hình ảnh bị che.`),
+      t(`While dragging: the ghost shows the shape only. No tilt preview on the meter, no score preview, no “TIP!” warning.`,`Khi kéo: bóng mờ chỉ hiện hình mảnh. Kim cân không báo trước độ nghiêng, không hiện điểm, không cảnh báo “TIP!”.`),
+      t(`On drop the sack opens and shows the material. Weight, tilt and the tip check apply as normal.`,`Khi thả, bao mở ra và hiện vật liệu. Cân nặng, độ nghiêng và kiểm tra đổ tính như bình thường.`),
+      t(`The needed-piece and fair-deal rules use its real material.`,`Luật mảnh cần thiết và chống bộ mảnh “chết” dùng vật liệu thật của mảnh.`),
+      t(`A piece has at most 1 element. Chance that a dealt piece is a mystery sack, per level: TBD.`,`Mỗi mảnh có tối đa 1 yếu tố. Tỉ lệ một mảnh được chia là bao bí ẩn, theo từng màn: TBD.`)
+    ]),unlock('TBD'),demo('mystery'))+
+    ent(N.el4,ul([
+      t(`A tray piece tied with rope. It keeps the rotation it was dealt with.`,`Mảnh trong khay bị buộc dây. Mảnh giữ nguyên hướng xoay lúc được chia.`),
+      t(`Tapping it does not rotate it. The piece shakes and a rope sound plays. The rotate button is greyed out.`,`Chạm vào mảnh không xoay được. Mảnh rung lên kèm âm thanh dây thừng. Nút xoay bị làm mờ.`),
+      t(`It is placed like any piece. Once placed, the rope is gone and it is a normal block.`,`Mảnh được đặt như bình thường. Đặt xong thì dây biến mất, mảnh thành khối bình thường.`),
+      t(`The needed-piece and fair-deal rules only check its dealt rotation.`,`Luật mảnh cần thiết và chống bộ mảnh “chết” chỉ xét hướng xoay đang có của mảnh.`),
+      t(`Chance that a dealt piece is tied, per level: TBD.`,`Tỉ lệ một mảnh được chia bị buộc dây, theo từng màn: TBD.`)
+    ]),unlock('TBD'),demo('tied'));
 
   /* PER GAME: one ent per booster: ent(N.key, ul([...]), unlockB(level), demo('key')) */
-  B['booster-mechanics']=`<p>${later}</p>`;
+  B['booster-mechanics']=
+    ent(N.bo1,ul([
+      t(`Replaces the pieces still in the tray with new ones. The count stays the same (1 to 3).`,`Thay các mảnh còn trong khay bằng mảnh mới. Số mảnh giữ nguyên (1 đến 3).`),
+      t(`New pieces are rolled from the level's weights. The needed-piece and fair-deal rules apply to them.`,`Mảnh mới được random theo trọng số của màn. Luật mảnh cần thiết và chống bộ mảnh “chết” áp dụng cho các mảnh mới.`),
+      t(`Does not use a move. Board, score and combo do not change.`,`Không tốn move. Bàn cân, điểm và combo giữ nguyên.`),
+      t(`Can be used any time the player can drag, not while rows clear or blocks fall.`,`Dùng được bất cứ lúc nào người chơi kéo được mảnh, trừ lúc đang xóa hàng hoặc khối đang rơi.`),
+      withEl+':'+ul([t(`${P.el3}, ${P.el4}: the new pieces roll them again at the level's rates.`,`${P.el3}, ${P.el4}: mảnh mới random lại các yếu tố này theo tỉ lệ của màn.`)])
+    ]),unlockB('TBD'),demo('bbShuffle'))+
+    ent(N.bo2,ul([
+      t(`Puts wooden wedges under both ends of the beam. For the next N placements the scale cannot tip. N: TBD.`,`Chèn nêm gỗ dưới hai đầu đòn cân. Trong N lượt đặt tiếp theo, cân không thể đổ. N: TBD.`),
+      t(`The needle still moves and can go past the red zone. The ×2 / ×3 multipliers still apply.`,`Kim vẫn di chuyển và có thể vượt vùng đỏ. Hệ số ×2 / ×3 vẫn được tính.`),
+      t(`While active: no “TIP!” warning in the ghost. A counter shows the placements left. On the last one the wedges blink.`,`Khi đang chèn: bóng mờ không cảnh báo “TIP!”. Bộ đếm hiện số lượt còn lại. Ở lượt cuối, nêm nhấp nháy để báo.`),
+      t(`After the last braced placement the wedges come out and the normal tip check runs. If |M| > tip, the scale tips and the revive popup shows as usual.`,`Sau lượt chèn cuối, nêm được rút ra và kiểm tra đổ chạy như bình thường. Nếu |M| > tip thì cân đổ và popup hồi sinh hiện như thường lệ.`),
+      t(`Does not use a move. Cannot be used again while active.`,`Không tốn move. Không dùng thêm khi đang có hiệu lực.`),
+      withEl+':'+ul([t(`${P.el3}: can be dropped without tip risk while the scale is braced.`,`${P.el3}: thả được mà không lo đổ cân khi đang chèn.`)])
+    ]),unlockB('TBD'),demo('brace'))+
+    ent(N.bo3,ul([
+      t(`The player picks 1 row on the scale. Every cell in that row is removed.`,`Người chơi chọn 1 hàng trên cân. Mọi ô trong hàng đó bị xóa.`),
+      t(`Only rows with at least 1 block can be picked. Tap the booster again to cancel. Nothing is used.`,`Chỉ chọn được hàng có ít nhất 1 khối. Chạm lại nút booster để hủy, không mất lượt booster.`),
+      t(`Rows whose removal would tip the scale show “TIP!” and cannot be picked.`,`Hàng nào xóa đi sẽ làm cân đổ thì hiện “TIP!” và không chọn được.`),
+      t(`After the clear, blocks above fall by gravity. Rows that become full clear as a normal chain.`,`Sau khi xóa, khối phía trên rơi theo trọng lực. Hàng nào đầy thì xóa tiếp như chuỗi bình thường.`),
+      t(`Does not use a move. Score for the picked row: TBD. Chain waves after the fall score as normal.`,`Không tốn move. Điểm cho hàng được chọn: TBD. Các đợt chuỗi sau khi rơi tính điểm như bình thường.`),
+      withEl+':'+ul([
+        t(`${P.el1}: loses its tarp and stays, as in a normal clear.`,`${P.el1}: chỉ mất bạt và ở lại, giống xóa hàng bình thường.`),
+        t(`${P.el2}: collected.`,`${P.el2}: được nhặt.`)
+      ])
+    ]),unlockB('TBD'),demo('clearRow'));
 
   /* ===== 2. FTUE & tutorial ===== */
   B['ftue--tutorial']=`<p class="sec-intro">${t(
@@ -1445,17 +1638,33 @@ function view(l){
     ]);
 
   /* PER GAME: one row per element, in unlock order */
-  B['element-tutorial']=`<p>${later}</p>`;
+  B['element-tutorial']=table(t('Element tutorial','Hướng dẫn yếu tố đặc biệt'),
+    [t('Element','Yếu tố'),t('Popup text','Nội dung popup'),t('Unlocks at level','Mở ở màn')],
+    [
+      [N.el1,popup('Clear the row twice<br>to unwrap and sell!','Xóa hàng 2 lần<br>để gỡ bạt và bán!'),lvl('TBD')],
+      [N.el2,popup('Clear its row<br>to collect the chest!','Xóa hàng có rương<br>để nhặt rương!'),lvl('TBD')],
+      [N.el3,popup('What is inside?<br>Drop it to find out!','Bên trong là gì?<br>Thả xuống mới biết!'),lvl('TBD')],
+      [N.el4,popup('Tied pieces<br>cannot rotate!','Mảnh buộc dây<br>không xoay được!'),lvl('TBD')]
+    ]);
 
   /* PER GAME: one row per booster */
-  B['booster-tutorial']=`<p>${later}</p>`;
+  B['booster-tutorial']=table(t('Booster tutorial','Hướng dẫn công cụ hỗ trợ'),
+    [t('Booster','Công cụ'),t('Popup text','Nội dung popup'),t('Unlocks at level','Mở ở màn'),t('Free boosters','Số lượt tặng')],
+    [
+      [N.bo1,popup('Get new pieces!','Đổi mảnh mới!'),lvl('TBD'),lvl(3)],
+      [N.bo2,popup('Brace the scale!','Chèn cho cân khỏi đổ!'),lvl('TBD'),lvl(3)],
+      [N.bo3,popup('Pick a row to clear!','Chọn 1 hàng để xóa!'),lvl('TBD'),lvl(3)]
+    ]);
 
   /* PER GAME: every element and booster with its unlock level, sorted by level */
   const stops=[
     [1,t('First tutorial: drag and drop','Hướng dẫn đầu tiên: kéo thả'),'ftue','ftue-steps','FTUE'],
     [2,t('Rotate','Xoay mảnh'),'ftue','ftue-steps','FTUE'],
     [3,t('Balance','Cân bằng'),'ftue','ftue-steps','FTUE'],
-    [4,t('Tilt bonus','Nghiêng ăn điểm'),'ftue','ftue-steps','FTUE']
+    [4,t('Tilt bonus','Nghiêng ăn điểm'),'ftue','ftue-steps','FTUE'],
+    ['TBD',P.el1,'elem','elements-mechanics'],['TBD',P.el2,'elem','elements-mechanics'],
+    ['TBD',P.el3,'elem','elements-mechanics'],['TBD',P.el4,'elem','elements-mechanics'],
+    ['TBD',P.bo1,'boost','booster-mechanics'],['TBD',P.bo2,'boost','booster-mechanics'],['TBD',P.bo3,'boost','booster-mechanics']
   ];
   B['ftue--tutorial:after']=`<div class="glance">
     <h4>${t('Unlock order at a glance','Thứ tự mở khóa theo màn')}</h4>
@@ -1493,9 +1702,16 @@ function view(l){
     ]));
 
   const an=t('Animation','Chuyển động'),look=t('Look','Hình ảnh');
-  B['element-object-concept']=`<p>${later}</p>`;
+  B['element-object-concept']=
+    ent(N.el1,params([[look,t('A crate under a brown tarp with a cross strap.','Thùng hàng phủ bạt nâu, buộc dây chéo.')],[an,t('First clear: the tarp lifts off in a puff of dust. The crate stays.','Lần xóa đầu: bạt bay lên kèm làn bụi. Thùng hàng vẫn ở lại.')]]))+
+    ent(N.el2,params([[look,t('A small wooden chest with a gold band.','Rương gỗ nhỏ có đai vàng.')],[an,t('Its row clears: the chest pops, flies to the HUD counter and the counter ticks up.','Hàng được xóa: rương nảy lên, bay tới bộ đếm trên HUD và bộ đếm tăng.')]]))+
+    ent(N.el3,params([[look,t('A grey burlap sack with a big “?” over the piece’s shape.','Bao bố màu xám có dấu “?” lớn, trùm theo hình mảnh.')],[an,t('On drop the sack bursts open and shows the material.','Khi thả, bao bung ra và hiện vật liệu.')]]))+
+    ent(N.el4,params([[look,t('Rope across the piece with a knot. The rotate button is greyed out.','Dây thừng vắt qua mảnh, có nút thắt. Nút xoay bị làm mờ.')],[an,t('Tap: the piece shakes left and right. On drop the rope falls off.','Chạm: mảnh lắc trái phải. Khi đặt, dây rơi ra.')]]));
 
-  B['booster-object-concept']=`<p>${later}</p>`;
+  B['booster-object-concept']=
+    ent(N.bo1,params([[an,t('The tray pieces shrink away, then the new pieces pop in one by one.','Các mảnh trong khay thu nhỏ rồi biến mất, mảnh mới lần lượt bật ra.')]]))+
+    ent(N.bo2,params([[an,t('Two wooden wedges slide in under the beam ends. A counter shows the placements left. On the last one the wedges blink, then slide out.','Hai nêm gỗ trượt vào dưới hai đầu đòn cân. Bộ đếm hiện số lượt còn lại. Ở lượt cuối, nêm nhấp nháy rồi trượt ra.')]]))+
+    ent(N.bo3,params([[an,t('The rows light up. The picked row flashes and breaks into dust, and the blocks above fall.','Các hàng sáng lên. Hàng được chọn nhấp nháy rồi vỡ thành bụi, khối phía trên rơi xuống.')]]));
 
   /* ===== 4. SFX & haptics ===== */
   /* FIXED: the UI rows are the same in every project. PER GAME: replace the core, element and booster rows.
@@ -1515,7 +1731,15 @@ function view(l){
     ['Chain Wave','core',t('The next wave of a chain clears','Đợt tiếp theo của chuỗi được xóa'),2],
     ['Tilt Bonus','core',t('A clear with “Bold ×2”, “Close call ×3” or “Saved! ×3”','Xóa hàng có “Bold ×2”, “Close call ×3” hoặc “Saved! ×3”'),2],
     ['Tilt Warning','core',t('The needle enters the red zone','Kim cân vào vùng đỏ'),1],
-    ['Scale Tip','core',t('The scale tips','Cân đổ'),3]
+    ['Scale Tip','core',t('The scale tips','Cân đổ'),3],
+    ['Tarp Off','el',t(`${P.el1} loses its tarp`,`${P.el1} bị gỡ bạt`),1],
+    ['Chest Collect','el',t(`${P.el2} flies to the counter`,`${P.el2} bay lên bộ đếm`),2],
+    ['Sack Reveal','el',t(`${P.el3} opens on drop`,`${P.el3} mở ra khi thả`),1],
+    ['Rope Shake','el',t(`The player taps a ${P.el4}`,`Người chơi chạm vào ${P.el4}`),1],
+    ['Shuffle Tray','bo',t(`The player uses ${P.bo1}`,`Người chơi dùng ${P.bo1}`),1],
+    ['Brace In','bo',t(`The player uses ${P.bo2}: the wedges slide in`,`Người chơi dùng ${P.bo2}: nêm trượt vào`),2],
+    ['Brace Out','bo',t(`The last braced placement ends: the wedges slide out`,`Hết lượt chèn cuối: nêm trượt ra`),1],
+    ['Row Pick Clear','bo',t(`The row picked with ${P.bo3} clears`,`Hàng chọn bằng ${P.bo3} được xóa`),2]
   ];
   B['sfx--haptics']=table(t('SFX and haptics','Âm thanh và rung'),
     [t('Name','Tên'),t('Category','Nhóm'),t('Plays when','Phát khi'),t('Haptic','Rung')],
@@ -1559,9 +1783,9 @@ function view(l){
       ['lives_refill_ad_amount',t('Refill with ads — REWARD: lives given','Nạp bằng quảng cáo — THƯỞNG: số mạng nhận'),'1',rew(lives)]
     ])+
     rc(t('Boosters — cost and reward','Công cụ hỗ trợ — giá và thưởng'),[
-      ...boost('weak','Weak','yếu','900'),
-      ...boost('medium','Medium','vừa','1,200'),
-      ...boost('strong','Strong','mạnh','1,500')
+      ...boost('shuffle','Shuffle','Đổi khay','900'),
+      ...boost('brace','Brace','Chèn cân','1,200'),
+      ...boost('clear','Clear','Xóa 1 hàng','1,500')
     ])+
     rc(t('Unlock popups — offer unlock level','Popup mở khóa — màn mở ưu đãi'),[
       ['starter_pack_unlock_level',t('Starter Pack (IAP) — level from which the offer popup can show','Gói Khởi đầu (IAP) — màn bắt đầu có thể hiện popup ưu đãi'),'12',t('level','màn')],
@@ -2095,6 +2319,13 @@ function view(l){
   const day=(title,body)=>`<div class="sub"><h3><span>${title}</span></h3>${body}</div>`;
   B['change-note']=`<p class="sec-intro">${t('Changes made to this GDD, newest day first.','Các thay đổi của tài liệu này, ngày mới nhất ở trên cùng.')}</p>`+
     day(t('17 Dec 2026','17/12/2026'),
+      ent(t('Elements and boosters','Element và booster'),ul([
+        t(`Added 4 elements in 1.4: ${P.el1}, ${P.el2}, ${P.el3}, ${P.el4}.`,`Thêm 4 element ở 1.4: ${P.el1}, ${P.el2}, ${P.el3}, ${P.el4}.`),
+        t(`Added 3 boosters in 1.5: ${P.bo1}, ${P.bo2}, ${P.bo3} (pick 1 row to clear).`,`Thêm 3 booster ở 1.5: ${P.bo1}, ${P.bo2}, ${P.bo3} (chọn 1 hàng để xóa).`),
+        t(`Each element and booster has a demo, a tutorial popup (2.4, 2.5), a look and animation (3.3, 3.4) and SFX rows.`,`Mỗi element và booster có minh họa, popup hướng dẫn (2.4, 2.5), hình ảnh và chuyển động (3.3, 3.4) và dòng SFX.`),
+        t(`Booster keys in remote config renamed to shuffle, brace, clear. Prices kept from the template.`,`Đổi key booster trong remote config thành shuffle, brace, clear. Giá giữ theo template.`),
+        t(`Still TBD: unlock levels, chest weight and count, element rates, ${P.bo2} length (N), score for the ${P.bo3} row.`,`Còn TBD: màn mở khóa, cân nặng và số rương, tỉ lệ xuất hiện element, số lượt ${P.bo2} (N), điểm cho hàng xóa bằng ${P.bo3}.`)
+      ]))+
       ent(t('Play-screen sketch and demos','Hình màn chơi và minh họa'),ul([
         t(`Redrew the play-screen sketch with the game's layout (HUD and hint, grid on the beam, pedestal with the tilt dial, tray) and made it move: one turn with a ×2 clear.`,`Vẽ lại hình màn chơi theo bố cục game gốc (HUD và gợi ý, lưới trên đòn cân, chân đế có đồng hồ nghiêng, khay) và cho chạy chuyển động: một lượt xóa hàng ×2.`),
         t(`Added 2 demos in 1.2: tilt by column, and “Saved! ×3”.`,`Thêm 2 minh họa ở 1.2: độ nghiêng theo cột, và “Saved! ×3”.`),
