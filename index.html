@@ -806,13 +806,8 @@ const txt=(x,y,s,fill,str,anchor,cls)=>`<text${cls?` class="${cls}"`:''} x="${x}
 const HERO_D=8,HP={x:144,y:345};
 function fieldSVG(label){
   const S=22,GX=56,BY=340,cell=(c,r,k,cls)=>gcell(GX+c*S+1,BY-S*(r+1)+1,S-2,k,cls);
-  /* backdrop: night market */
-  let bg=`<rect x="0" y="0" width="288" height="512" style="fill:#1E2A4A"/>`+
-    `<path d="M0,92Q144,112 288,92" style="fill:none;stroke:#C9B48A;stroke-width:1"/>`;
-  for(let i=0;i<12;i++){const x=6+i*24.5,y=92+Math.sin(i/11*Math.PI)*9;bg+=`<path d="M${x},${y}h12l-6,11z" style="fill:${['var(--c1)','var(--c4)','var(--c3)','var(--c2)'][i%4]}"/>`;}
-  bg+=`<rect x="0" y="206" width="288" height="96" style="fill:#4A2E22"/>`;
-  for(let i=0;i<9;i++)bg+=`<path d="M${i*32},206h32v18a16,8 0 0 1 -32,0z" style="fill:${i%2?'#E8D9B5':'#B83A2E'}"/>`;
-  bg+=`<rect x="0" y="198" width="288" height="9" style="fill:#7A2A20"/><rect x="0" y="302" width="288" height="210" style="fill:#2E2119"/>`;
+  /* plain backdrop, no decor */
+  const bg=`<rect x="0" y="0" width="288" height="512" rx="14" style="fill:#1E2A4A"/>`;
   /* A: HUD */
   const hud=`<rect x="8" y="8" width="272" height="50" rx="12" style="fill:#8A5A32;stroke:#5E3B1F;stroke-width:2"/>`+
     `<circle cx="30" cy="33" r="13" style="fill:#F4E3C3"/><rect x="25" y="27" width="3.5" height="12" rx="1" style="fill:#5E3B1F"/><rect x="31.5" y="27" width="3.5" height="12" rx="1" style="fill:#5E3B1F"/>`+
