@@ -590,7 +590,7 @@ const DEMOS={
   tilt:{D:6.4, /* a box pair in the middle barely moves the needle; a rice sack at the edge swings it into red */
     svg:()=>miniScale([[1,0,'r'],[2,0,'b'],[3,0,'g'],[4,0,'g'],[5,0,'b'],[6,0,'r']],
       `<g class="p1" style="opacity:0">${mcell(3,1,'p')}${mcell(3,2,'p')}</g><g class="p2" style="opacity:0">${mcell(7,0,'k')}${mcell(7,1,'k')}</g>`)+
-      `<g class="x3" style="opacity:0"><rect x="88" y="0" width="24" height="13" rx="6.5" style="fill:#14321F"/>${txt(100,10,8.5,'var(--c1)','×3')}</g>`,
+      `<g class="x3" style="opacity:0"><rect x="88" y="0" width="24" height="13" rx="6.5" style="fill:#0F2247"/>${txt(100,10,8.5,'var(--c1)','×3')}</g>`,
     tracks:()=>[
       ['.p1','opacity',[[0,0],[.6,0],[.7,1]]],['.p1','transform',[[.6,T(0,-60)],[1.1,T(0,0)]]],
       ['.p2','opacity',[[0,0],[2.3,0],[2.4,1]]],['.p2','transform',[[2.3,T(0,-70)],[2.8,T(0,0)]]],
@@ -787,17 +787,28 @@ const DEMOS={
     ]}
 };
 /* goods cell in the style of the game: colored crates, cream rice sacks */
-const BB={r:'var(--c1)',b:'var(--c2)',g:'var(--c3)',p:'var(--c7)',y:'var(--c4)',k:'#EFE3C2'};
+/* luggage cell in the style of the game: colored suitcases, tan cardboard boxes (k) */
+const BB={r:'var(--c1)',b:'var(--c2)',g:'var(--c3)',p:'var(--c7)',y:'var(--c4)',k:'#D9A766'};
 function gcell(x,y,s,k,cls){
-  const f=BB[k]||k,dark=k==='k'?'#B79F6E':'rgba(0,0,0,.28)';
-  return `<g${cls?` class="${cls}"`:''}><rect x="${x}" y="${y}" width="${s}" height="${s}" rx="${s*.18}" style="fill:${f};stroke:${dark};stroke-width:1"/>`+
-    (k==='k'?`<path d="M${x+s*.3},${y+s*.32}h${s*.4}M${x+s*.3},${y+s*.68}h${s*.4}" style="stroke:#8D7647;stroke-width:1.2"/>`
-            :`<rect x="${x+s*.2}" y="${y+s*.2}" width="${s*.6}" height="${s*.6}" rx="${s*.12}" style="fill:none;stroke:rgba(255,255,255,.35);stroke-width:1"/>`)+`</g>`;
+  const f=BB[k]||k,o=`<g${cls?` class="${cls}"`:''}>`;
+  if(k==='k')return o+`<rect x="${x}" y="${y}" width="${s}" height="${s}" rx="${s*.1}" style="fill:${f};stroke:#9A6E35;stroke-width:1"/>`+
+    `<rect x="${x+s*.42}" y="${y}" width="${s*.16}" height="${s*.45}" style="fill:#EBC88F"/>`+
+    `<path d="M${x+s*.58},${y+s*.72}v${s*.16}M${x+s*.66},${y+s*.72}v${s*.16}M${x+s*.72},${y+s*.72}v${s*.16}M${x+s*.8},${y+s*.72}v${s*.16}" style="stroke:#5A3E1A;stroke-width:.8"/></g>`;
+  return o+`<path d="M${x+s*.36},${y+s*.2}V${y+s*.06}H${x+s*.64}V${y+s*.2}" style="fill:none;stroke:rgba(0,0,0,.55);stroke-width:${Math.max(1,s*.08)}"/>`+
+    `<rect x="${x}" y="${y+s*.16}" width="${s}" height="${s*.84}" rx="${s*.2}" style="fill:${f};stroke:rgba(0,0,0,.3);stroke-width:1"/>`+
+    `<path d="M${x+s*.3},${y+s*.3}V${y+s*.9}M${x+s*.7},${y+s*.3}V${y+s*.9}" style="stroke:rgba(255,255,255,.3);stroke-width:1"/>`+
+    `<rect x="${x+s*.6}" y="${y+s*.38}" width="${s*.2}" height="${s*.26}" rx="${s*.04}" style="fill:#fff;stroke:rgba(0,0,0,.25);stroke-width:.6"/></g>`;
+}
+/* red and white striped baggage beam with yellow end caps */
+function beamSVG(x,y,w,h){
+  let st='';for(let i=x+4;i<x+w-4;i+=h*1.6)st+=`<path d="M${i},${y}h${h*.8}l${-h*.5},${h}h${-h*.8}Z" style="fill:#D9342B"/>`;
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h/2}" style="fill:#fff"/>${st}<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h/2}" style="fill:none;stroke:#8C1F18;stroke-width:1.2"/>`+
+    `<circle cx="${x+h/2}" cy="${y+h/2}" r="${h*.62}" style="fill:#F2C94C;stroke:#8C6A12;stroke-width:1"/><circle cx="${x+w-h/2}" cy="${y+h/2}" r="${h*.62}" style="fill:#F2C94C;stroke:#8C6A12;stroke-width:1"/>`;
 }
 function dialSVG(cx,cy,r,w){
   const D=Math.PI/180,pt=a=>[(cx+r*Math.sin(a*D)).toFixed(1),(cy-r*Math.cos(a*D)).toFixed(1)];
   const arc=(a0,a1,col)=>{const [x0,y0]=pt(a0),[x1,y1]=pt(a1);return `<path d="M${x0},${y0}A${r},${r} 0 0 1 ${x1},${y1}" style="fill:none;stroke:${col};stroke-width:${w}"/>`;};
-  return `<circle cx="${cx}" cy="${cy}" r="${r+w*.9}" style="fill:#14321F"/>`+
+  return `<circle cx="${cx}" cy="${cy}" r="${r+w*.9}" style="fill:#0F2247"/>`+
     arc(-64,-44,'var(--c1)')+arc(-44,-22,'var(--c4)')+arc(-22,22,'var(--c3)')+arc(22,44,'var(--c4)')+arc(44,64,'var(--c1)');
 }
 const txt=(x,y,s,fill,str,anchor,cls)=>`<text${cls?` class="${cls}"`:''} x="${x}" y="${y}" style="font:700 ${s}px var(--display);fill:${fill};text-anchor:${anchor||'middle'}">${str}</text>`;
@@ -808,21 +819,26 @@ function tapAtTracks(sel,t){return [[sel,'opacity',[[0,0],[t,0],[t+.1,.9],[t+.55
 function flashTracks(sel,t){return [[sel,'opacity',[[0,1],[t,1],[t+.1,.3],[t+.2,1],[t+.3,.3],[t+.4,1],[t+.6,0]]]];}
 const ICON={
   shuffle:(x,y)=>`<path d="M${x-7},${y-3}h11l-3,-3M${x+7},${y+3}h-11l3,3" style="fill:none;stroke:#3A2A0A;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"/>`,
-  brace:(x,y)=>`<path d="M${x-7},${y+5}H${x+7}L${x+5},${y-5}H${x-3}Z" style="fill:#8B5A2B;stroke:#3A2A0A;stroke-width:1.2"/>`,
+  brace:(x,y)=>`<path d="M${x-7},${y+5}H${x+7}L${x+5},${y-5}H${x-3}Z" style="fill:#F2C94C;stroke:#3A2A0A;stroke-width:1.2"/><path d="M${x-6},${y+1.5}H${x+6}" style="stroke:#3A2A0A;stroke-width:1.6"/>`,
   clear:(x,y)=>[-8,-2.5,3].map(dx=>`<rect x="${x+dx}" y="${y-2.5}" width="5" height="5" rx="1" style="fill:#3A2A0A"/>`).join('')+`<path d="M${x-9},${y-6}L${x+9},${y+6}" style="stroke:var(--c1);stroke-width:2"/>`
 };
 function boBtn(cx,cy,k){return `<g><circle cx="${cx}" cy="${cy}" r="13" style="fill:var(--c4);stroke:rgba(0,0,0,.35);stroke-width:1.2"/>${ICON[k](cx,cy)}</g>`;}
-function chestCell(x,y,s){return `<rect x="${x}" y="${y}" width="${s}" height="${s}" rx="${s*.18}" style="fill:#9A6232;stroke:#5E3B1F;stroke-width:1"/><rect x="${x}" y="${y+s*.36}" width="${s}" height="${s*.16}" style="fill:#E0B43C"/><rect x="${x+s*.4}" y="${y+s*.3}" width="${s*.2}" height="${s*.32}" rx="1" style="fill:#E0B43C;stroke:#5E3B1F;stroke-width:.6"/>`;}
-function wedge(x0,cls){return `<path class="${cls}" d="M${x0},196H${x0+18}L${x0+16},165H${x0+2}Z" style="fill:#8B5A2B;stroke:#4E3216;stroke-width:1.2;opacity:0"/>`;}
-const JAR='#7B4A2E',BOXC='#C89B5E';
+/* lost bag: orange duffel with a yellow LOST tag */
+function chestCell(x,y,s){return `<path d="M${x+s*.3},${y+s*.3}Q${x+s*.5},${y-s*.05} ${x+s*.7},${y+s*.3}" style="fill:none;stroke:#7A3A10;stroke-width:${Math.max(1,s*.09)}"/>`+
+  `<rect x="${x}" y="${y+s*.22}" width="${s}" height="${s*.78}" rx="${s*.36}" style="fill:#E07B2E;stroke:#7A3A10;stroke-width:1"/>`+
+  `<rect x="${x+s*.08}" y="${y+s*.5}" width="${s*.5}" height="${s*.34}" rx="${s*.06}" style="fill:#F7D23E;stroke:#7A3A10;stroke-width:.6"/>`+
+  `<path d="M${x+s*.33},${y+s*.56}v${s*.14}" style="stroke:#7A3A10;stroke-width:${Math.max(.8,s*.07)}"/>`;}
+/* yellow wheel chock under the beam */
+function wedge(x0,cls){return `<g class="${cls}" style="opacity:0"><path d="M${x0},196H${x0+18}L${x0+16},165H${x0+2}Z" style="fill:#F2C94C;stroke:#8C6A12;stroke-width:1.2"/><path d="M${x0+1},184H${x0+17}" style="stroke:#1E1A14;stroke-width:3"/></g>`;}
+const JAR='#AEB8C2',BOXC='#3B4452';
 /* "this side up" mark: two up arrows over a bar */
 function upMark(x,y,s){const k=s/24,a=(cx)=>`M${x+cx*k},${y+17*k}V${y+5*k}M${x+(cx-4.5)*k},${y+9.5*k}L${x+cx*k},${y+5*k}L${x+(cx+4.5)*k},${y+9.5*k}`;
-  return `<path d="${a(8)}${a(16)}M${x+4*k},${y+20.5*k}H${x+20*k}" style="fill:none;stroke:#1E1A14;stroke-width:${2.2*k};stroke-linecap:round;stroke-linejoin:round"/>`;}
-function ecell(c,r){const x=28+c*18+.5,y=150-18*(r+1)+.5;return gcell(x,y,17,BOXC)+upMark(x,y,17);}
+  return `<path d="${a(8)}${a(16)}M${x+4*k},${y+20.5*k}H${x+20*k}" style="fill:none;stroke:#F2C94C;stroke-width:${2.2*k};stroke-linecap:round;stroke-linejoin:round"/>`;}
+function ecell(c,r){const x=28+c*18+.5,y=150-18*(r+1)+.5;return `<rect x="${x}" y="${y}" width="17" height="17" rx="2.5" style="fill:${BOXC};stroke:#1A1F27;stroke-width:1"/>`+upMark(x,y,17);}
 Object.assign(DEMOS,{
   wrapped:{D:6.4, /* the drop fills the row; the wrapped cell loses its tarp and stays */
     svg:()=>miniScale([[0,0,'r',' r0'],[1,0,'b',' r0'],[2,0,'g',' r0'],[3,0,'y'],[4,0,'b',' r0'],[5,0,'r',' r0'],[1,1,'g',' fl'],[4,1,'y',' fl']],
-      `<g class="tarp"><rect x="81.5" y="131.5" width="19" height="19" rx="3" style="fill:#8B6A43;stroke:#4E3A22;stroke-width:1"/><path d="M83,133L99,149M99,133L83,149" style="stroke:#D9C49A;stroke-width:1.6"/></g>`+
+      `<g class="tarp"><rect x="81.5" y="131.5" width="19" height="19" rx="4" style="fill:rgba(170,220,255,.7);stroke:#4A8CC9;stroke-width:1.2"/><path d="M84,136L90,131.5M84,143L97,132M86,149L99,137" style="stroke:rgba(255,255,255,.9);stroke-width:1.2"/></g>`+
       `<g class="pk" style="opacity:0"><g class="r0">${mcell(6,0,'b')}${mcell(7,0,'p')}</g></g>`+puff(91,141),-2,-14)+
       `<g class="sv" style="opacity:0">${txt(100,34,13,'var(--c3)','+100')}</g>`,
     tracks:()=>[
@@ -836,7 +852,7 @@ Object.assign(DEMOS,{
       ['.sv','opacity',[[0,0],[2.4,0],[2.6,1],[4,1],[4.4,0]]],['.sv','transform',[[2.4,T(0,8)],[4.4,T(0,-8)]]]
     ]},
   chest:{D:6.4, /* the chest's row clears and the chest flies to the HUD counter */
-    svg:()=>`<rect x="64" y="6" width="72" height="24" rx="12" style="fill:#14321F"/>`+chestCell(74,11,14)+
+    svg:()=>`<rect x="64" y="6" width="72" height="24" rx="12" style="fill:#0F2247"/>`+chestCell(74,11,14)+
       `<g class="c0">${txt(114,23,11,'#fff','0/3')}</g><g class="c1" style="opacity:0">${txt(114,23,11,'var(--c4)','1/3')}</g>`+
       miniScale([[0,0,'r',' r0'],[1,0,'b',' r0'],[3,0,'g',' r0'],[4,0,'y',' r0'],[5,0,'b',' r0'],[6,0,'r',' r0'],[4,1,'p',' fl']],
       `<g class="chest">${chestCell(64.5,132.5,17)}</g><g class="pk" style="opacity:0"><g class="r0">${mcell(7,0,'g')}</g></g>`,-3,-20),
@@ -852,9 +868,9 @@ Object.assign(DEMOS,{
     ]},
   mystery:{D:6.6, /* a "?" piece: no tilt preview while dragged, the material shows on drop */
     svg:()=>miniScale([[1,0,'r'],[2,0,'b'],[3,0,'g'],[4,0,'g'],[5,0,'b'],[6,0,'r']],
-      `<g class="mk" style="opacity:0">${mcell(0,0,JAR)}${mcell(0,1,JAR)}<g class="cv"><rect x="27.5" y="113.5" width="19" height="37" rx="4" style="fill:#9A9184;stroke:#5E574C;stroke-width:1"/>${txt(37,137,15,'#fff','?')}</g></g>`+puff(37,132),0,0)+
-      `<g class="wl" style="opacity:0">${txt(100,30,11,'var(--ink)',lang==='vi'?'Chum sành':'Clay jar')}</g>`+
-      `<g class="x3" style="opacity:0"><rect x="88" y="38" width="24" height="13" rx="6.5" style="fill:#14321F"/>${txt(100,48,8.5,'var(--c1)','×3')}</g>`,
+      `<g class="mk" style="opacity:0">${mcell(0,0,JAR)}${mcell(0,1,JAR)}<g class="cv"><rect x="27.5" y="113.5" width="19" height="37" rx="4" style="fill:#7D8794;stroke:#4A525C;stroke-width:1"/>${txt(37,137,15,'#fff','?')}</g></g>`+puff(37,132),0,0)+
+      `<g class="wl" style="opacity:0">${txt(100,30,11,'var(--ink)',lang==='vi'?'Vali nhôm':'Aluminum case')}</g>`+
+      `<g class="x3" style="opacity:0"><rect x="88" y="38" width="24" height="13" rx="6.5" style="fill:#0F2247"/>${txt(100,48,8.5,'var(--c1)','×3')}</g>`,
     tracks:()=>[
       ['.mk','opacity',[[0,0],[.3,0],[.5,1]]],['.mk','transform',[[.9,T(62,-100)],[1.05,T(62,-104)],[1.8,T(0,0)]]],
       ['.cv','opacity',[[0,1],[1.95,1],[2.15,0]]],
@@ -900,7 +916,7 @@ Object.assign(DEMOS,{
     ]},
   brace:{D:6.8, /* wedges hold the scale past the tip limit; the 15 s timer counts down */
     svg:()=>wedge(44,'wgL')+wedge(138,'wgR')+
-      `<g class="bc" style="opacity:0"><rect x="74" y="8" width="52" height="22" rx="11" style="fill:#14321F"/>${ICON.brace(90,19)}`+
+      `<g class="bc" style="opacity:0"><rect x="74" y="8" width="52" height="22" rx="11" style="fill:#0F2247"/>${ICON.brace(90,19)}`+
       `<g class="b3">${txt(110,23,11,'#fff','15s')}</g><g class="b2" style="opacity:0">${txt(110,23,11,'var(--c4)','13s')}</g></g>`+
       boBtn(184,22,'brace')+tapAt(184,22,'ta')+
       miniScale([[1,0,'r'],[2,0,'b'],[3,0,'g'],[4,0,'g'],[5,0,'b'],[6,0,'r'],[7,0,'k']],
@@ -941,12 +957,12 @@ const HERO_D=8,HP={x:144,y:345};
 function fieldSVG(label){
   const S=22,GX=56,BY=340,cell=(c,r,k,cls)=>gcell(GX+c*S+1,BY-S*(r+1)+1,S-2,k,cls);
   /* plain backdrop, no decor */
-  const bg=`<rect x="0" y="0" width="288" height="512" rx="14" style="fill:#1E2A4A"/>`;
+  const bg=`<rect x="0" y="0" width="288" height="512" rx="14" style="fill:#5FA8E3"/>`;
   /* A: HUD */
-  const hud=`<rect x="8" y="8" width="272" height="50" rx="12" style="fill:#8A5A32;stroke:#5E3B1F;stroke-width:2"/>`+
-    `<circle cx="30" cy="33" r="13" style="fill:#F4E3C3"/><rect x="25" y="27" width="3.5" height="12" rx="1" style="fill:#5E3B1F"/><rect x="31.5" y="27" width="3.5" height="12" rx="1" style="fill:#5E3B1F"/>`+
+  const hud=`<rect x="8" y="8" width="272" height="50" rx="12" style="fill:#1F3B73;stroke:#E8B931;stroke-width:2"/>`+
+    `<circle cx="30" cy="33" r="13" style="fill:#F2C94C"/><rect x="25" y="27" width="3.5" height="12" rx="1" style="fill:#1F3B73"/><rect x="31.5" y="27" width="3.5" height="12" rx="1" style="fill:#1F3B73"/>`+
     txt(52,25,11,'#fff','Level 7','start')+
-    `<rect x="52" y="32" width="146" height="14" rx="7" style="fill:#3B2716"/>`+
+    `<rect x="52" y="32" width="146" height="14" rx="7" style="fill:#0F2247"/>`+
     `<rect class="h-fill" x="0" y="0" width="146" height="14" rx="7" style="fill:#5BBE4B;transform:translate(52px,32px) scaleX(.2)"/>`+
     txt(125,43,9.5,'#fff','180 / 900','middle','h-s0')+txt(125,43,9.5,'#fff','800 / 900','middle','h-s1');
   const pill=`<rect x="22" y="64" width="244" height="18" rx="9" style="fill:#fff"/>`+txt(144,76.5,8.2,'#2B2B2B','Clear rows while it leans: ×3 — just don’t tip it!');
@@ -958,19 +974,19 @@ function fieldSVG(label){
   [[0,2,'r'],[1,2,'p'],[0,3,'r'],[1,3,'p']].forEach(([c,r,k])=>{fall+=cell(c,r,k);});
   const scale=`<g class="h-scale" style="transform:translate(${HP.x}px,${HP.y}px) rotate(-7deg) translate(${-HP.x}px,${-HP.y}px)">`+
     `<g class="part part-C">${grid}<g class="h-row">${rows}</g><g class="h-fall">${fall}</g>${pin(GX-12,BY-200,'C')}</g>`+
-    `<g class="part part-D"><rect x="32" y="${BY}" width="224" height="11" rx="5.5" style="fill:#D9542B;stroke:#8C2F14;stroke-width:1.5"/></g></g>`;
+    `<g class="part part-D">${beamSVG(32,BY,224,11)}</g></g>`;
   /* D: pedestal. B: dial, needle and multiplier badge */
-  const ped=`<path d="M118,352H170L186,414H102Z" style="fill:#2F7D4A;stroke:#1C4F2E;stroke-width:1.5"/><rect x="94" y="412" width="100" height="8" rx="4" style="fill:#1C4F2E"/>`;
+  const ped=`<path d="M118,352H170L186,414H102Z" style="fill:#2F6FD0;stroke:#1B3F7A;stroke-width:1.5"/><rect x="94" y="412" width="100" height="8" rx="4" style="fill:#1B3F7A"/>`;
   const dial=dialSVG(144,388,22,6)+
     `<g class="h-needle" style="transform:translate(144px,388px) rotate(-32deg)"><path d="M-2,0L0,-21L2,0Z" style="fill:#fff"/></g><circle cx="144" cy="388" r="3.5" style="fill:#fff"/>`+
-    `<g class="h-badge"><rect x="131" y="396" width="26" height="14" rx="7" style="fill:#14321F;stroke:var(--c4);stroke-width:1.2"/>${txt(144,406.5,9,'var(--c4)','×2')}</g>`;
+    `<g class="h-badge"><rect x="131" y="396" width="26" height="14" rx="7" style="fill:#0F2247;stroke:var(--c4);stroke-width:1.2"/>${txt(144,406.5,9,'var(--c4)','×2')}</g>`;
   /* E: pieces left, tray, the o4 piece that is dragged */
   const piece=(cells,k,s)=>cells.map(([c,r])=>gcell(c*s,r*s,s-1,k)).join('');
   const rot=(x,y)=>`<circle cx="${x}" cy="${y}" r="6" style="fill:none;stroke:#fff;stroke-width:1.3;opacity:.8"/><path d="M${x+4},${y-5}l1,3.5l-3.5,.5" style="fill:none;stroke:#fff;stroke-width:1.3;opacity:.8"/>`;
-  let tray=`<rect x="104" y="420" width="80" height="14" rx="7" style="fill:#FFF8E6"/>`+
-    txt(144,430,8.5,'#3B2716','9 pieces left','middle','h-p0')+txt(144,430,8.5,'#3B2716','8 pieces left','middle','h-p1')+
-    `<rect x="12" y="438" width="264" height="68" rx="14" style="fill:#151A28"/>`;
-  [20,108,196].forEach(x=>{tray+=`<rect x="${x}" y="444" width="72" height="56" rx="10" style="fill:#232A3D"/>`+rot(x+62,453);});
+  let tray=`<rect x="104" y="420" width="80" height="14" rx="7" style="fill:#F2C94C"/>`+
+    txt(144,430,8.5,'#1F3B73','9 pieces left','middle','h-p0')+txt(144,430,8.5,'#1F3B73','8 pieces left','middle','h-p1')+
+    `<rect x="12" y="438" width="264" height="68" rx="14" style="fill:#1F3B73;stroke:#E8B931;stroke-width:2"/>`;
+  [20,108,196].forEach(x=>{tray+=`<rect x="${x}" y="444" width="72" height="56" rx="10" style="fill:#2A3550"/>`+rot(x+62,453);});
   tray+=`<g style="transform:translate(130px,452px)">${piece([[0,0],[0,1],[0,2]],'b',14)}</g>`+
         `<g style="transform:translate(218px,458px)">${piece([[0,0],[0,1],[1,1]],'p',14)}</g>`;
   const drag=`<g class="h-piece" style="transform:translate(40px,456px)">${piece([[0,0],[1,0],[0,1],[1,1]],'g',16)}</g>`+
@@ -1022,11 +1038,11 @@ function startHero(){
 /* mini scale for the demos: cell(c,r) on an 8-column grid, beam at y 150, pivot (100,154), dial at (100,180) */
 function mcell(c,r,k,cls){return gcell(28+c*18+.5,150-18*(r+1)+.5,17,k,cls);}
 function miniScale(cells,extra,rot,ndl){
-  return `<path d="M86,158H114L124,196H76Z" style="fill:#2F7D4A;stroke:#1C4F2E"/>`+dialSVG(100,182,12,4)+
+  return `<path d="M86,158H114L124,196H76Z" style="fill:#2F6FD0;stroke:#1B3F7A"/>`+dialSVG(100,182,12,4)+
     `<g class="nd" style="transform-box:view-box;transform-origin:100px 182px;transform:rotate(${ndl||0}deg)"><path d="M98.6,182L100,169L101.4,182Z" style="fill:#fff"/></g>`+
     `<g class="sc" style="transform-box:view-box;transform-origin:100px 154px;transform:rotate(${rot!=null?rot:cells.some(c=>c[3])?-6:0}deg)">`+
     cells.map(([c,r,k,cls])=>mcell(c,r,k,cls?cls.trim():'')).join('')+extra+
-    `<rect x="18" y="150" width="164" height="8" rx="4" style="fill:#D9542B;stroke:#8C2F14"/></g>`;
+    beamSVG(18,150,164,8)+`</g>`;
 }
 /* the 16 piece shapes, cells as in the game code ([column,row]) */
 const SHAPES={m1:[[0,0]],d2:[[0,0],[1,0]],i3:[[0,0],[1,0],[2,0]],l3:[[0,0],[1,0],[0,1]],
@@ -1204,11 +1220,11 @@ function view(l){
 
   /* names reused across sections: rename to the game's elements and boosters, add or remove keys as needed */
   const N={
-    el1:nm('Wrapped goods','Hàng bọc bạt'),el2:nm('Hidden chest','Rương hàng ẩn'),el3:nm('Mystery sack','Bao hàng bí ẩn'),el4:nm('Electronics','Hàng điện tử'),
+    el1:nm('Wrapped luggage','Hành lý bọc màng'),el2:nm('Lost bag','Hành lý thất lạc'),el3:nm('Mystery bag','Hành lý bí ẩn'),el4:nm('Electronics','Hàng điện tử'),
     bo1:nm('Shuffle','Đổi khay'),bo2:nm('Brace','Chèn cân'),bo3:nm('Clear','Xóa 1 hàng')
   };
   const P={ /* plain names for running text and tables */
-    el1:t('Wrapped goods','Hàng bọc bạt'),el2:t('Hidden chest','Rương hàng ẩn'),el3:t('Mystery sack','Bao hàng bí ẩn'),el4:t('Electronics','Hàng điện tử'),
+    el1:t('Wrapped luggage','Hành lý bọc màng'),el2:t('Lost bag','Hành lý thất lạc'),el3:t('Mystery bag','Hành lý bí ẩn'),el4:t('Electronics','Hàng điện tử'),
     bo1:t('Shuffle','Đổi khay'),bo2:t('Brace','Chèn cân'),bo3:t('Clear','Xóa 1 hàng')
   };
   const withEl=t('With elements','Khi gặp yếu tố đặc biệt');
@@ -1219,14 +1235,14 @@ function view(l){
   /* PER GAME: 1.1, 1.2, 1.4 and 1.5 describe this game's own rules. */
   /* PER GAME: one caption per entry in DEMOS, same keys. These are the Caps Sorting captions for the example demos. */
   const DCAP={
-    tilt:t('A box pair in the middle barely moves the needle. A rice sack in the outer column swings it into the red zone (×3).','Cặp hộp đặt ở giữa gần như không làm kim nhúc nhích. Bao gạo đặt ở cột ngoài cùng đẩy kim vào vùng đỏ (×3).'),
+    tilt:t('A suitcase pair in the middle barely moves the needle. A cardboard box in the outer column swings it into the red zone (×3).','Cặp vali đặt ở giữa gần như không làm kim nhúc nhích. Thùng carton đặt ở cột ngoài cùng đẩy kim vào vùng đỏ (×3).'),
     saved:t('The drop pushes the scale past the limit, but it fills the bottom row. The row clears, the blocks fall and the scale comes back: “Saved! ×3”.','Mảnh thả xuống đẩy cân vượt ngưỡng, nhưng làm đầy hàng dưới cùng. Hàng được xóa, khối rơi xuống và cân trở lại: “Saved! ×3”.'),
-    wrapped:t('The drop fills the row. The row clears, but the wrapped cell only loses its tarp and stays.','Mảnh thả xuống làm đầy hàng. Hàng được xóa, nhưng ô bọc bạt chỉ mất lớp bạt và vẫn ở lại.'),
-    chest:t('The row with the chest clears. The chest flies to the HUD counter: 0/3 → 1/3.','Hàng có rương được xóa. Rương bay lên bộ đếm trên HUD: 0/3 → 1/3.'),
-    mystery:t('The “?” piece shows no tilt preview while dragged. On drop it opens: a clay jar, and the scale swings into the red zone.','Mảnh “?” không báo trước độ nghiêng khi kéo. Thả xuống mới mở ra: chum sành, cân lệch vào vùng đỏ.'),
+    wrapped:t('The drop fills the row. The row clears, but the wrapped suitcase only loses its film and stays.','Mảnh thả xuống làm đầy hàng. Hàng được xóa, nhưng vali bọc màng chỉ mất lớp màng và vẫn ở lại.'),
+    chest:t('The row with the lost bag clears. The bag flies to the HUD counter: 0/3 → 1/3.','Hàng có hành lý thất lạc được xóa. Túi bay lên bộ đếm trên HUD: 0/3 → 1/3.'),
+    mystery:t('The “?” piece shows no tilt preview while dragged. On drop it opens: an aluminum case, and the scale swings into the red zone.','Mảnh “?” không báo trước độ nghiêng khi kéo. Thả xuống mới mở ra: vali nhôm, cân lệch vào vùng đỏ.'),
     tied:t('Tapping the electronics piece only shakes it. It is placed as dealt, fills the gap and the row clears.','Chạm vào mảnh hàng điện tử chỉ làm nó rung. Mảnh được đặt theo hướng có sẵn, lấp khe và hàng được xóa.'),
     bbShuffle:t('The tray gets new pieces. One of them fits the gap, and the row clears.','Khay đổi sang mảnh mới. Một mảnh vừa khe trống và hàng được xóa.'),
-    brace:t('Wedges hold the scale for 15 seconds. A heavy drop pushes the needle past red, but the scale does not tip.','Nêm gỗ giữ cân trong 15 giây. Mảnh nặng đẩy kim vượt vùng đỏ nhưng cân không đổ.'),
+    brace:t('Wheel chocks hold the scale for 15 seconds. A heavy drop pushes the needle past red, but the scale does not tip.','Chèn bánh giữ cân trong 15 giây. Mảnh nặng đẩy kim vượt vùng đỏ nhưng cân không đổ.'),
     clearRow:t('The player picks the middle row. It clears, the blocks above fall and the scale levels out.','Người chơi chọn hàng giữa. Hàng bị xóa, khối phía trên rơi xuống và cân về gần thăng bằng.'),
     hidden:t('The box reaches the top of its queue and reveals its color.','Hộp lên tới đầu hàng chờ và hiện màu.'),
     locked:t('Two boxes are sent, the number hits 0 and the item can be picked.','Đưa 2 hộp lên, con số về 0 và vật phẩm được nhặt.'),
@@ -1246,8 +1262,8 @@ function view(l){
 
   B['gameplay-overview']=
     ent(t('How it plays','Cách chơi'),ul([
-      t(`Drag goods pieces from the tray onto a seesaw scale. Tap a piece to rotate it 90°.`,`Kéo mảnh hàng từ khay lên bàn cân bập bênh. Chạm mảnh để xoay 90°.`),
-      t(`A full row is sold and disappears. Blocks above fall down and can fill more rows (chain).`,`Hàng ngang đầy thì được bán và biến mất. Khối phía trên rơi xuống, có thể làm đầy hàng khác (chuỗi).`),
+      t(`Drag luggage pieces from the tray onto a seesaw baggage scale. Tap a piece to rotate it 90°.`,`Kéo mảnh hành lý từ khay lên cân bập bênh. Chạm mảnh để xoay 90°.`),
+      t(`A full row is sent to the plane and disappears. Blocks above fall down and can fill more rows (chain).`,`Hàng ngang đầy thì được gửi lên máy bay và biến mất. Khối phía trên rơi xuống, có thể làm đầy hàng khác (chuỗi).`),
       t(`Every block tilts the scale. Clearing rows while the scale tilts scores ×2 or ×3. Past the tip limit, the scale tips and the level is lost.`,`Mỗi khối làm cân nghiêng. Xóa hàng lúc cân đang nghiêng được ×2 hoặc ×3 điểm. Vượt ngưỡng tip thì cân đổ và thua màn.`),
       t(`The player always trades safety for score.`,`Người chơi luôn phải đánh đổi giữa an toàn và điểm.`)
     ]))+
@@ -1272,7 +1288,7 @@ function view(l){
         `<p><code>M = Σ ${t('weight','cân nặng')} × (c + 0.5 − W / 2)</code></p>`+
         t(`c is the column index (0 on the left), W the number of columns. M < 0 tilts left, M > 0 tilts right.`,`c là chỉ số cột (0 ở trái), W là số cột. M âm là nghiêng trái, M dương là nghiêng phải.`),
       t(`Only the column and weight of each cell count. Height does not.`,`Chỉ cột và cân nặng của từng ô ảnh hưởng. Chiều cao không ảnh hưởng.`),
-      t(`Example, 8 columns: a box in an outer column adds ±3.5, in one of the 2 middle columns only ±0.5.`,`Ví dụ lưới 8 cột: một hộp ở cột ngoài cùng góp ±3.5, ở hai cột giữa chỉ góp ±0.5.`),
+      t(`Example, 8 columns: a suitcase in an outer column adds ±3.5, in one of the 2 middle columns only ±0.5.`,`Ví dụ lưới 8 cột: một vali ở cột ngoài cùng góp ±3.5, ở hai cột giữa chỉ góp ±0.5.`),
       t(`Each level has a tip limit. The meter uses r = |M| / tip:`,`Mỗi màn có ngưỡng tip. Kim cân dùng tỉ lệ r = |M| / tip:`)+
         table(t('Tilt meter zones','Các vùng kim cân'),[t('Zone','Vùng'),'r',t('Effect','Ý nghĩa')],[
           [t('Green','Xanh'),t('below 0.45','dưới 0.45'),t('Safe. Row clears ×1.','An toàn. Xóa hàng ×1.')],
@@ -1283,20 +1299,20 @@ function view(l){
       t(`The tip check uses M after row clears. A piece may push the scale past the limit if it fills rows and the clear brings the scale back under it. The game calls this “Saved! ×3”.`,`Kiểm tra đổ dùng M sau khi xóa hàng. Có thể đặt mảnh làm cân vượt ngưỡng, miễn là mảnh đó làm đầy hàng và việc xóa hàng kéo cân về dưới ngưỡng. Game gọi trường hợp này là “Saved! ×3”.`),
       t(`The ×2 / ×3 multiplier uses the highest tilt between before the placement and right after it (before clearing).`,`Hệ số ×2/×3 lấy theo mức nghiêng lớn nhất giữa trước khi đặt và ngay sau khi đặt (trước khi xóa).`)
     ]),'',demo('tilt'))+
-    ent(nm('Goods (materials)','Vật liệu hàng'),
-      `<p>${t('Each piece has one material. The material sets the weight and the look of every cell of the piece (see 3.2). Box colors are decoration only.','Mỗi mảnh có một vật liệu. Vật liệu quyết định cân nặng và hình ảnh của mọi ô trong mảnh (xem 3.2). Màu của hộp chỉ để trang trí.')}</p>`+
+    ent(nm('Luggage (materials)','Vật liệu hành lý'),
+      `<p>${t('Each piece has one material. The material sets the weight and the look of every cell of the piece (see 3.2). Suitcase colors are decoration only.','Mỗi mảnh có một vật liệu. Vật liệu quyết định cân nặng và hình ảnh của mọi ô trong mảnh (xem 3.2). Màu của vali chỉ để trang trí.')}</p>`+
       table(t('Materials','Vật liệu'),[t('Material','Vật liệu'),t('Weight per cell','Cân nặng mỗi ô'),t('Notes','Ghi chú')],[
-        [nm('Bamboo basket','Thúng tre'),'0.5',t('Light.','Nhẹ.')],
-        [nm('Box','Hộp'),'1',t('Default.','Mặc định.')],
-        [nm('Rice sack','Bao gạo'),'2',dash],
-        [nm('Clay jar','Chum sành'),'3',dash],
-        [nm('Brass weight','Quả cân đồng'),'3',t('Always a 1-cell piece.','Luôn là mảnh 1 ô.')]
+        [nm('Backpack','Ba lô'),'0.5',t('Light.','Nhẹ.')],
+        [nm('Suitcase','Vali'),'1',t('Default.','Mặc định.')],
+        [nm('Cardboard box','Thùng carton'),'2',dash],
+        [nm('Aluminum case','Vali nhôm'),'3',dash],
+        [nm('Safe','Két sắt'),'3',t('Always a 1-cell piece.','Luôn là mảnh 1 ô.')]
       ],'compact'))+
     ent(nm('Pieces and tray','Mảnh hàng và khay'),ul([
       t(`16 shapes in the code: 1 cell (m1), domino (d2), 3 cells (i3, l3), tetrominoes (i4, o4, t4, l4, j4, s4, z4), pentominoes (i5, p5, u5, v5, x5). x5 is defined but never dealt.`,`Code có 16 hình: 1 ô (m1), domino (d2), 3 ô (i3, l3), tetromino (i4, o4, t4, l4, j4, s4, z4), pentomino (i5, p5, u5, v5, x5). x5 có trong code nhưng không bao giờ được chia.`)+shapesSVG(),
       t(`Making a piece:`,`Cách sinh một mảnh:`)+ol([
         t(`Roll the material from the level's material weights.`,`Random vật liệu theo bảng trọng số vật liệu của màn.`),
-        t(`Brass weight → shape is always m1. Otherwise roll the shape from the level's shape weights.`,`Ra quả cân đồng → hình luôn là m1. Nếu không, random hình theo bảng trọng số hình của màn.`),
+        t(`Safe → shape is always m1. Otherwise roll the shape from the level's shape weights.`,`Ra két sắt → hình luôn là m1. Nếu không, random hình theo bảng trọng số hình của màn.`),
         t(`Roll the starting rotation (0–3).`,`Random hướng xoay ban đầu (0–3).`)
       ]),
       t(`The tray always has 3 pieces. A new set comes only after all 3 are used.`,`Khay luôn có 3 mảnh. Dùng hết cả 3 mới ra bộ mới.`),
@@ -1538,30 +1554,30 @@ function view(l){
   /* PER GAME: one ent per element: ent(N.key, ul([...rules]), unlock(level), demo('key')) */
   B['elements-mechanics']=
     ent(N.el1,ul([
-      t(`A pre-filled cell wrapped in a tarp. The level places it. It is never dealt in the tray.`,`Ô hàng rải sẵn được bọc bạt. Màn chơi đặt sẵn, không xuất hiện trong khay.`),
-      t(`It counts as a filled cell and weighs as its material. It is a 1-cell block and falls with gravity like other blocks.`,`Ô bọc bạt tính là ô đã đầy, cân nặng theo vật liệu của nó. Đây là khối 1 ô, rơi theo trọng lực như các khối khác.`),
-      t(`First time its row clears: the other cells clear, the tarp comes off and the cell stays.`,`Lần đầu hàng của nó được xóa: các ô khác bị xóa, bạt bị gỡ và ô hàng vẫn ở lại.`),
-      t(`After that it is a normal cell. It clears with its row the next time.`,`Sau đó nó là ô hàng bình thường, bị xóa ở lần xóa hàng tiếp theo.`),
+      t(`A pre-filled suitcase wrapped in plastic film. The level places it. It is never dealt in the tray.`,`Vali rải sẵn được bọc màng co. Màn chơi đặt sẵn, không xuất hiện trong khay.`),
+      t(`It counts as a filled cell and weighs as its material. It is a 1-cell block and falls with gravity like other blocks.`,`Ô bọc màng tính là ô đã đầy, cân nặng theo vật liệu của nó. Đây là khối 1 ô, rơi theo trọng lực như các khối khác.`),
+      t(`First time its row clears: the other cells clear, the film comes off and the cell stays.`,`Lần đầu hàng của nó được xóa: các ô khác bị xóa, màng bị gỡ và vali vẫn ở lại.`),
+      t(`After that it is a normal cell. It clears with its row the next time.`,`Sau đó nó là ô hành lý bình thường, bị xóa ở lần xóa hàng tiếp theo.`),
       t(`Both clears score as normal row clears.`,`Cả hai lần xóa đều tính điểm như xóa hàng bình thường.`),
       t(`Number and position: set in the level config.`,`Số lượng và vị trí: thiết lập trong level config.`)
     ]),unlock(7),demo('wrapped'))+
     ent(N.el2,ul([
-      t(`A pre-filled cell holding a chest. The level places it.`,`Ô rải sẵn có chứa rương. Màn chơi đặt sẵn.`),
-      t(`It counts as a filled cell and falls with gravity like a 1-cell block. Weight: 1 (same as a box).`,`Rương tính là ô đã đầy, rơi theo trọng lực như khối 1 ô. Cân nặng: 1 (bằng một hộp).`),
-      t(`When its row clears, the chest is collected and flies to the chest counter in the HUD.`,`Khi hàng của rương được xóa, rương được nhặt và bay lên bộ đếm rương trên HUD.`),
-      t(`Level goal: collect every chest (for example 0/3), instead of the target score. Number of chests: set in the level config.`,`Mục tiêu màn: nhặt đủ số rương (ví dụ 0/3), thay cho điểm mục tiêu. Số rương: thiết lập trong level config.`),
-      t(`Check order: tip is checked first, then the level is won as soon as the last chest is collected.`,`Thứ tự kiểm tra: xét đổ trước, sau đó thắng ngay khi nhặt rương cuối cùng.`)
+      t(`A pre-filled lost bag with a yellow “LOST” tag. The level places it.`,`Túi hành lý thất lạc rải sẵn, có thẻ vàng “LOST”. Màn chơi đặt sẵn.`),
+      t(`It counts as a filled cell and falls with gravity like a 1-cell block. Weight: 1 (same as a suitcase).`,`Túi thất lạc tính là ô đã đầy, rơi theo trọng lực như khối 1 ô. Cân nặng: 1 (bằng một vali).`),
+      t(`When its row clears, the bag is collected and flies to the lost-bag counter in the HUD.`,`Khi hàng của túi được xóa, túi được thu và bay lên bộ đếm hành lý thất lạc trên HUD.`),
+      t(`Level goal: collect every lost bag (for example 0/3), instead of the target score. Number of lost bags: set in the level config.`,`Mục tiêu màn: thu đủ số hành lý thất lạc (ví dụ 0/3), thay cho điểm mục tiêu. Số túi thất lạc: thiết lập trong level config.`),
+      t(`Check order: tip is checked first, then the level is won as soon as the last lost bag is collected.`,`Thứ tự kiểm tra: xét đổ trước, sau đó thắng ngay khi thu túi thất lạc cuối cùng.`)
     ]),unlock(12),demo('chest'))+
     ent(N.el3,ul([
-      t(`A tray piece under a “?” sack. The shape shows, the material is hidden.`,`Mảnh trong khay được trùm bao “?”. Thấy được hình, không thấy vật liệu.`),
+      t(`A tray piece under a grey “?” cover. The shape shows, the material is hidden.`,`Mảnh trong khay được trùm tấm phủ xám “?”. Thấy được hình, không thấy vật liệu.`),
       t(`The material is rolled when the set is dealt, from the level's material weights and seed, like any piece. Only the look hides it.`,`Vật liệu được random lúc ra bộ mảnh, theo trọng số vật liệu và seed của màn như mọi mảnh. Chỉ phần hình ảnh bị che.`),
       t(`While dragging: the ghost shows the shape only. No tilt preview on the meter, no score preview, no “TIP!” warning.`,`Khi kéo: bóng mờ chỉ hiện hình mảnh. Kim cân không báo trước độ nghiêng, không hiện điểm, không cảnh báo “TIP!”.`),
-      t(`On drop the sack opens and shows the material. Weight, tilt and the tip check apply as normal.`,`Khi thả, bao mở ra và hiện vật liệu. Cân nặng, độ nghiêng và kiểm tra đổ tính như bình thường.`),
+      t(`On drop the cover comes off and shows the material. Weight, tilt and the tip check apply as normal.`,`Khi thả, tấm phủ bung ra và hiện vật liệu. Cân nặng, độ nghiêng và kiểm tra đổ tính như bình thường.`),
       t(`The needed-piece and fair-deal rules use its real material.`,`Luật mảnh cần thiết và chống bộ mảnh “chết” dùng vật liệu thật của mảnh.`),
-      t(`A piece has at most 1 element. Chance that a dealt piece is a mystery sack: set in the level config.`,`Mỗi mảnh có tối đa 1 yếu tố. Tỉ lệ một mảnh được chia là bao bí ẩn: thiết lập trong level config.`)
+      t(`A piece has at most 1 element. Chance that a dealt piece is a mystery bag: set in the level config.`,`Mỗi mảnh có tối đa 1 yếu tố. Tỉ lệ một mảnh được chia là hành lý bí ẩn: thiết lập trong level config.`)
     ]),unlock(17),demo('mystery'))+
     ent(N.el4,ul([
-      t(`A tray piece of electronics crates, marked “this side up” (two up arrows). It keeps the rotation it was dealt with.`,`Mảnh trong khay là thùng hàng điện tử, có ký hiệu thùng hàng hướng lên (hai mũi tên hướng lên). Mảnh giữ nguyên hướng xoay lúc được chia.`),
+      t(`A tray piece of dark electronics cases, marked “this side up” (two up arrows). It keeps the rotation it was dealt with.`,`Mảnh trong khay là các hộp hàng điện tử màu tối, có ký hiệu thùng hàng hướng lên (hai mũi tên hướng lên). Mảnh giữ nguyên hướng xoay lúc được chia.`),
       t(`Tapping it does not rotate it. The piece shakes and a warning sound plays. The rotate button is greyed out.`,`Chạm vào mảnh không xoay được. Mảnh rung lên kèm âm thanh cảnh báo. Nút xoay bị làm mờ.`),
       t(`It is placed like any piece. Once placed, it is a normal block. The mark stays.`,`Mảnh được đặt như bình thường. Đặt xong, mảnh là khối bình thường. Ký hiệu vẫn giữ.`),
       t(`The needed-piece and fair-deal rules only check its dealt rotation.`,`Luật mảnh cần thiết và chống bộ mảnh “chết” chỉ xét hướng xoay đang có của mảnh.`),
@@ -1578,11 +1594,11 @@ function view(l){
       withEl+':'+ul([t(`${P.el3}, ${P.el4}: the new pieces roll them again at the level's rates.`,`${P.el3}, ${P.el4}: mảnh mới random lại các yếu tố này theo tỉ lệ của màn.`)])
     ]),unlockB(3),demo('bbShuffle'))+
     ent(N.bo2,ul([
-      t(`Puts wooden wedges under both ends of the beam. For 15 seconds the scale cannot tip.`,`Chèn nêm gỗ dưới hai đầu đòn cân. Trong 15 giây, cân không thể đổ.`),
+      t(`Puts wheel chocks under both ends of the beam. For 15 seconds the scale cannot tip.`,`Đặt chèn bánh dưới hai đầu đòn cân. Trong 15 giây, cân không thể đổ.`),
       t(`The timer runs only during play. It stops while the game is paused or a popup is open.`,`Đồng hồ chỉ chạy khi đang chơi. Dừng khi game bị tạm dừng hoặc đang có popup.`),
       t(`The needle still moves and can go past the red zone. The ×2 / ×3 multipliers still apply.`,`Kim vẫn di chuyển và có thể vượt vùng đỏ. Hệ số ×2 / ×3 vẫn được tính.`),
-      t(`While active: no “TIP!” warning in the ghost. A timer shows the seconds left. Near the end the wedges blink.`,`Khi đang chèn: bóng mờ không cảnh báo “TIP!”. Đồng hồ hiện số giây còn lại. Gần hết giờ, nêm nhấp nháy để báo.`),
-      t(`When the time is up, the wedges come out and the normal tip check runs. If |M| > tip, the scale tips and the revive popup shows as usual. If a piece is being dragged, the check waits until it is dropped.`,`Hết giờ, nêm được rút ra và kiểm tra đổ chạy như bình thường. Nếu |M| > tip thì cân đổ và popup hồi sinh hiện như thường lệ. Nếu đang kéo mảnh, việc kiểm tra chờ tới khi mảnh được thả.`),
+      t(`While active: no “TIP!” warning in the ghost. A timer shows the seconds left. Near the end the chocks blink.`,`Khi đang chèn: bóng mờ không cảnh báo “TIP!”. Đồng hồ hiện số giây còn lại. Gần hết giờ, chèn bánh nhấp nháy để báo.`),
+      t(`When the time is up, the chocks come out and the normal tip check runs. If |M| > tip, the scale tips and the revive popup shows as usual. If a piece is being dragged, the check waits until it is dropped.`,`Hết giờ, chèn bánh được rút ra và kiểm tra đổ chạy như bình thường. Nếu |M| > tip thì cân đổ và popup hồi sinh hiện như thường lệ. Nếu đang kéo mảnh, việc kiểm tra chờ tới khi mảnh được thả.`),
       t(`Does not use a move. Cannot be used again while active.`,`Không tốn move. Không dùng thêm khi đang có hiệu lực.`),
       withEl+':'+ul([t(`${P.el3}: can be dropped without tip risk while the scale is braced.`,`${P.el3}: thả được mà không lo đổ cân khi đang chèn.`)])
     ]),unlockB(6),demo('brace'))+
@@ -1593,7 +1609,7 @@ function view(l){
       t(`After the clear, blocks above fall by gravity. Rows that become full clear as a normal chain.`,`Sau khi xóa, khối phía trên rơi theo trọng lực. Hàng nào đầy thì xóa tiếp như chuỗi bình thường.`),
       t(`Does not use a move. The picked row scores no points. Chain waves after the fall score as normal.`,`Không tốn move. Hàng được chọn không được cộng điểm. Các đợt chuỗi sau khi rơi tính điểm như bình thường.`),
       withEl+':'+ul([
-        t(`${P.el1}: loses its tarp and stays, as in a normal clear.`,`${P.el1}: chỉ mất bạt và ở lại, giống xóa hàng bình thường.`),
+        t(`${P.el1}: loses its film and stays, as in a normal clear.`,`${P.el1}: chỉ mất màng bọc và ở lại, giống xóa hàng bình thường.`),
         t(`${P.el2}: collected.`,`${P.el2}: được nhặt.`)
       ])
     ]),unlockB(9),demo('clearRow'));
@@ -1660,28 +1676,28 @@ function view(l){
       [t('Terms &amp; Conditions / Privacy Policy','Điều khoản / Chính sách quyền riêng tư'),
        t('The player taps to agree to the Terms &amp; Conditions / Privacy Policy.','Người chơi chạm đồng ý với Điều khoản / Chính sách quyền riêng tư.'),dash,dash,dash],
       [t('Drag and drop','Kéo thả'),t('The player drags the o4 piece into the 2-cell gap in the middle of the pre-filled scale.','Người chơi kéo mảnh o4 vào khe 2 ô ở giữa cân đã đặt sẵn khối.'),
-       t('The o4 piece in the tray and the gap','Mảnh o4 trong khay và khe trống'),popup('Drag the goods<br>onto the scale!','Kéo hàng lên cân!'),dash],
+       t('The o4 piece in the tray and the gap','Mảnh o4 trong khay và khe trống'),popup('Drag the luggage<br>onto the scale!','Kéo hành lý lên cân!'),dash],
       [t('Row clear','Xóa hàng'),t('2 rows clear at once. Score 0 → 320.','2 hàng được xóa cùng lúc. Điểm 0 → 320.'),
-       t('The score bar','Thanh điểm'),popup('Full rows are sold!','Hàng đầy thì được bán!'),dash],
+       t('The score bar','Thanh điểm'),popup('Full rows go<br>to the plane!','Hàng đầy được gửi<br>lên máy bay!'),dash],
       [t('Level complete','Hoàn thành màn'),t('The level score reaches 450 with the i3 and l3 pieces left in the tray.','Điểm màn đạt 450 với 2 mảnh i3 và l3 còn lại trong khay.'),dash,dash,t('Yes','Có')]
     ],'wide steps-tbl')+
     `<p>${t('Levels 1–4 are tutorial levels: designed layouts and a fixed first tray. New mechanics show a popup the first time:','Màn 1–4 là màn hướng dẫn: bàn cân đặt sẵn khối theo thiết kế và khay đầu tiên cố định. Cơ chế mới hiện popup hướng dẫn ở lần đầu:')}</p>`+
     table(t('Mechanic intro levels','Màn giới thiệu cơ chế'),[t('Level','Màn'),t('Mechanic','Cơ chế'),t('Popup text','Nội dung popup')],[
-      [lvl(1),t('Drag and drop','Kéo thả'),popup('Drag the goods<br>onto the scale!','Kéo hàng lên cân!')],
+      [lvl(1),t('Drag and drop','Kéo thả'),popup('Drag the luggage<br>onto the scale!','Kéo hành lý lên cân!')],
       [lvl(2),t('Rotate','Xoay mảnh'),popup('Tap a piece<br>to rotate it!','Chạm mảnh để xoay!')],
       [lvl(3),t('Balance','Cân bằng'),popup('Keep the scale<br>balanced!','Giữ cân thăng bằng!')],
       [lvl(4),t('Tilt bonus (×2 / ×3)','Nghiêng ăn điểm (×2 / ×3)'),popup('Clear rows on a tilt<br>for ×2 and ×3!','Xóa hàng lúc nghiêng<br>được ×2, ×3!')],
-      [lvl(5),nm('Bamboo basket','Thúng tre'),popup('Baskets are light!','Thúng tre rất nhẹ!')],
-      [lvl(10),nm('Clay jar','Chum sành'),popup('Jars are heavy!','Chum sành rất nặng!')],
-      [lvl(14),nm('Brass weight','Quả cân đồng'),popup('Brass weights<br>are heavy!','Quả cân đồng rất nặng!')]
+      [lvl(5),nm('Backpack','Ba lô'),popup('Backpacks are light!','Ba lô rất nhẹ!')],
+      [lvl(10),nm('Aluminum case','Vali nhôm'),popup('Aluminum cases<br>are heavy!','Vali nhôm rất nặng!')],
+      [lvl(14),nm('Safe','Két sắt'),popup('Safes are heavy!','Két sắt rất nặng!')]
     ]);
 
   /* PER GAME: one row per element, in unlock order */
   B['element-tutorial']=table(t('Element tutorial','Hướng dẫn yếu tố đặc biệt'),
     [t('Element','Yếu tố'),t('Popup text','Nội dung popup'),t('Unlocks at level','Mở ở màn')],
     [
-      [N.el1,popup('Clear the row twice<br>to unwrap and sell!','Xóa hàng 2 lần<br>để gỡ bạt và bán!'),lvl(7)],
-      [N.el2,popup('Clear its row<br>to collect the chest!','Xóa hàng có rương<br>để nhặt rương!'),lvl(12)],
+      [N.el1,popup('Clear the row twice<br>to unwrap and ship!','Xóa hàng 2 lần<br>để gỡ màng và gửi đi!'),lvl(7)],
+      [N.el2,popup('Clear its row<br>to find the lost bag!','Xóa hàng có túi thất lạc<br>để thu túi!'),lvl(12)],
       [N.el3,popup('What is inside?<br>Drop it to find out!','Bên trong là gì?<br>Thả xuống mới biết!'),lvl(17)],
       [N.el4,popup('This side up!<br>Electronics cannot rotate!','Hàng điện tử<br>không xoay được!'),lvl(22)]
     ]);
@@ -1691,7 +1707,7 @@ function view(l){
     [t('Booster','Công cụ'),t('Popup text','Nội dung popup'),t('Unlocks at level','Mở ở màn'),t('Free boosters','Số lượt tặng')],
     [
       [N.bo1,popup('Get new pieces!','Đổi mảnh mới!'),lvl(3),lvl(3)],
-      [N.bo2,popup('Brace the scale!','Chèn cho cân khỏi đổ!'),lvl(6),lvl(3)],
+      [N.bo2,popup('Chock the scale!','Chèn bánh cho cân khỏi đổ!'),lvl(6),lvl(3)],
       [N.bo3,popup('Pick a row to clear!','Chọn 1 hàng để xóa!'),lvl(9),lvl(3)]
     ]);
 
@@ -1713,31 +1729,31 @@ function view(l){
 
   /* ===== 3. Object set & animation ===== */
   /* PER GAME */
-  B['game-concept']=`<p>${t('A Vietnamese country market. The player is a stall keeper who loads goods onto an old seesaw scale and sells full rows. Concept art: TBD.','Chợ quê Việt Nam. Người chơi là người bán hàng, xếp hàng hóa lên chiếc cân bập bênh cũ và bán từng hàng đầy. Concept art: TBD.')}</p>`;
+  B['game-concept']=`<p>${t('An airport baggage area. The player is a baggage handler who stacks luggage on a seesaw baggage scale and sends full rows to the plane. Bright cartoon look: blue sky, terminal, control tower, red and white striped beam, blue pedestal. Concept art: TBD.','Khu hành lý sân bay. Người chơi là nhân viên hành lý, xếp hành lý lên cân bập bênh và gửi từng hàng đầy lên máy bay. Phong cách hoạt hình tươi sáng: trời xanh, nhà ga, tháp điều khiển, đòn cân sọc đỏ trắng, chân đế xanh dương. Concept art: TBD.')}</p>`;
 
   const anim=n=>t('Animation '+n,'Chuyển động '+n);
   B['core-game-object-concept']=
     ent(t('Materials','Vật liệu'),
-      `<p>${t('Goods look like their material. The look tells the player how heavy a cell is.','Hàng hóa có hình ảnh theo vật liệu. Nhìn hình là biết ô đó nặng hay nhẹ.')}</p>`+
+      `<p>${t('Luggage looks like its material. The look tells the player how heavy a cell is.','Hành lý có hình ảnh theo vật liệu. Nhìn hình là biết ô đó nặng hay nhẹ.')}</p>`+
       table(t('Material looks','Hình ảnh vật liệu'),[t('Material','Vật liệu'),t('Weight per cell','Cân nặng mỗi ô'),t('Look','Hình ảnh')],[
-        [nm('Bamboo basket','Thúng tre'),'0.5',t('Light woven bamboo, pale yellow.','Thúng tre đan, màu vàng nhạt.')],
-        [nm('Box','Hộp'),'1',t('Wooden crate in red, blue, green, yellow or purple. The color is decoration only.','Thùng gỗ màu đỏ, xanh dương, xanh lá, vàng hoặc tím. Màu chỉ để trang trí.')],
-        [nm('Rice sack','Bao gạo'),'2',t('Cream sack with stitched seams.','Bao màu kem, có đường khâu.')],
-        [nm('Clay jar','Chum sành'),'3',t('Dark brown glazed jar.','Chum sành men nâu sẫm.')],
-        [nm('Brass weight','Quả cân đồng'),'3',t('Gold brass weight, always 1 cell.','Quả cân bằng đồng màu vàng, luôn 1 ô.')]
+        [nm('Backpack','Ba lô'),'0.5',t('Soft fabric backpack, light green.','Ba lô vải mềm, màu xanh lá nhạt.')],
+        [nm('Suitcase','Vali'),'1',t('Hard-shell suitcase with a handle and a name tag, in red, blue, green, yellow or purple. The color is decoration only.','Vali vỏ cứng có tay cầm và thẻ tên, màu đỏ, xanh dương, xanh lá, vàng hoặc tím. Màu chỉ để trang trí.')],
+        [nm('Cardboard box','Thùng carton'),'2',t('Tan cardboard box with packing tape and a barcode label.','Thùng carton màu nâu nhạt, có băng keo và nhãn mã vạch.')],
+        [nm('Aluminum case','Vali nhôm'),'3',t('Silver aluminum case with metal corners.','Vali nhôm màu bạc, có góc kim loại.')],
+        [nm('Safe','Két sắt'),'3',t('Small dark grey safe with a dial, always 1 cell.','Két sắt nhỏ màu xám đậm có núm xoay, luôn 1 ô.')]
       ],'compact'))+
     ent(nm('Seesaw scale','Bàn cân bập bênh'),params([
-      [t('Look','Hình ảnh'),t('A wooden grid on a beam over a center fulcrum.','Lưới gỗ đặt trên đòn cân, tựa trên trụ ở giữa.')],
+      [t('Look','Hình ảnh'),t('A grid on a red and white striped beam with yellow end caps, over a blue pedestal.','Lưới đặt trên đòn cân sọc đỏ trắng có hai đầu vàng, tựa trên chân đế xanh dương.')],
       [anim(1),t('Tilt: the beam rotates smoothly to the new tilt after each placement and each clear.','Nghiêng: đòn cân xoay mượt tới độ nghiêng mới sau mỗi lần đặt và mỗi lần xóa hàng.')],
-      [anim(2),t('Tip: the scale falls to the heavy side and goods slide off. Then the “The scale tipped!” popup opens.','Đổ: cân đổ về phía nặng, hàng trượt xuống. Sau đó popup “The scale tipped!” hiện ra.')]
+      [anim(2),t('Tip: the scale falls to the heavy side and the luggage slides off. Then the “The scale tipped!” popup opens.','Đổ: cân đổ về phía nặng, hành lý trượt xuống. Sau đó popup “The scale tipped!” hiện ra.')]
     ]))+
-    ent(nm('Goods pieces','Mảnh hàng'),params([
-      [t('Look','Hình ảnh'),t('Each material has its own look: bamboo basket, box, rice sack, clay jar, brass weight. Heavier goods look heavier.','Mỗi vật liệu có hình riêng: thúng tre, hộp, bao gạo, chum sành, quả cân đồng. Hàng càng nặng trông càng nặng.')],
+    ent(nm('Luggage pieces','Mảnh hành lý'),params([
+      [t('Look','Hình ảnh'),t('Each material has its own look: backpack, suitcase, cardboard box, aluminum case, safe. Heavier luggage looks heavier.','Mỗi vật liệu có hình riêng: ba lô, vali, thùng carton, vali nhôm, két sắt. Hành lý càng nặng trông càng nặng.')],
       [anim(1),t('Drag: a ghost shows the drop spot with the points it would score, or “TIP!” in red.','Kéo: bóng mờ hiện tại chỗ thả kèm số điểm sẽ ăn, hoặc chữ “TIP!” màu đỏ.')],
       [anim(2),t('Rotate: the piece turns 90° when tapped.','Xoay: mảnh xoay 90° khi được chạm.')]
     ]))+
     ent(nm('Row clear','Xóa hàng'),params([
-      [anim(1),t('The full row is sold and disappears. Points fly up, with “Bold ×2”, “Close call ×3” or “Saved! ×3” when a tilt multiplier applies.','Hàng đầy được bán và biến mất. Điểm bay lên, kèm chữ “Bold ×2”, “Close call ×3” hoặc “Saved! ×3” khi có hệ số nghiêng.')],
+      [anim(1),t('The full row rolls off to the plane and disappears. Points fly up, with “Bold ×2”, “Close call ×3” or “Saved! ×3” when a tilt multiplier applies.','Hàng đầy chạy lên máy bay và biến mất. Điểm bay lên, kèm chữ “Bold ×2”, “Close call ×3” hoặc “Saved! ×3” khi có hệ số nghiêng.')],
       [anim(2),t('Fall: blocks above drop row by row. Each chain wave plays one after the other.','Rơi: khối phía trên rơi xuống từng hàng. Mỗi đợt chuỗi phát lần lượt.')]
     ]))+
     ent(nm('Tilt meter','Kim cân'),params([
@@ -1747,14 +1763,14 @@ function view(l){
 
   const an=t('Animation','Chuyển động'),look=t('Look','Hình ảnh');
   B['element-object-concept']=
-    ent(N.el1,params([[look,t('A crate under a brown tarp with a cross strap.','Thùng hàng phủ bạt nâu, buộc dây chéo.')],[an,t('First clear: the tarp lifts off in a puff of dust. The crate stays.','Lần xóa đầu: bạt bay lên kèm làn bụi. Thùng hàng vẫn ở lại.')]]))+
-    ent(N.el2,params([[look,t('A small wooden chest with a gold band.','Rương gỗ nhỏ có đai vàng.')],[an,t('Its row clears: the chest pops, flies to the HUD counter and the counter ticks up.','Hàng được xóa: rương nảy lên, bay tới bộ đếm trên HUD và bộ đếm tăng.')]]))+
-    ent(N.el3,params([[look,t('A grey burlap sack with a big “?” over the piece’s shape.','Bao bố màu xám có dấu “?” lớn, trùm theo hình mảnh.')],[an,t('On drop the sack bursts open and shows the material.','Khi thả, bao bung ra và hiện vật liệu.')]]))+
-    ent(N.el4,params([[look,t('Cardboard crates with the “this side up” mark (two up arrows over a bar) on each cell. The rotate button is greyed out.','Thùng carton có ký hiệu thùng hàng hướng lên (hai mũi tên trên một vạch) ở mỗi ô. Nút xoay bị làm mờ.')],[an,t('Tap: the piece shakes left and right and the mark flashes red.','Chạm: mảnh lắc trái phải, ký hiệu nháy đỏ.')]]));
+    ent(N.el1,params([[look,t('A suitcase in clear blue plastic film, like the airport wrapping service.','Vali bọc màng co xanh trong, như dịch vụ bọc hành lý ở sân bay.')],[an,t('First clear: the film tears and flies off. The suitcase stays.','Lần xóa đầu: màng bọc rách và bay đi. Vali vẫn ở lại.')]]))+
+    ent(N.el2,params([[look,t('An orange duffel bag with a yellow “LOST” tag.','Túi trống màu cam có thẻ vàng “LOST”.')],[an,t('Its row clears: the bag pops, flies to the HUD counter and the counter ticks up.','Hàng được xóa: túi nảy lên, bay tới bộ đếm trên HUD và bộ đếm tăng.')]]))+
+    ent(N.el3,params([[look,t('A grey security cover with a big “?” over the piece’s shape.','Tấm phủ an ninh màu xám có dấu “?” lớn, trùm theo hình mảnh.')],[an,t('On drop the cover flies off and shows the material.','Khi thả, tấm phủ bay ra và hiện vật liệu.')]]))+
+    ent(N.el4,params([[look,t('Dark grey electronics cases with a yellow “this side up” mark (two up arrows over a bar) on each cell. The rotate button is greyed out.','Hộp hàng điện tử màu xám đậm có ký hiệu thùng hàng hướng lên màu vàng (hai mũi tên trên một vạch) ở mỗi ô. Nút xoay bị làm mờ.')],[an,t('Tap: the piece shakes left and right and the mark flashes red.','Chạm: mảnh lắc trái phải, ký hiệu nháy đỏ.')]]));
 
   B['booster-object-concept']=
     ent(N.bo1,params([[an,t('The tray pieces shrink away, then the new pieces pop in one by one.','Các mảnh trong khay thu nhỏ rồi biến mất, mảnh mới lần lượt bật ra.')]]))+
-    ent(N.bo2,params([[an,t('Two wooden wedges slide in under the beam ends. A timer shows the seconds left. Near the end the wedges blink, then slide out.','Hai nêm gỗ trượt vào dưới hai đầu đòn cân. Đồng hồ hiện số giây còn lại. Gần hết giờ, nêm nhấp nháy rồi trượt ra.')]]))+
+    ent(N.bo2,params([[an,t('Two yellow wheel chocks slide in under the beam ends. A timer shows the seconds left. Near the end the chocks blink, then slide out.','Hai chèn bánh màu vàng trượt vào dưới hai đầu đòn cân. Đồng hồ hiện số giây còn lại. Gần hết giờ, chèn bánh nhấp nháy rồi trượt ra.')]]))+
     ent(N.bo3,params([[an,t('The rows light up. The picked row flashes and breaks into dust, and the blocks above fall.','Các hàng sáng lên. Hàng được chọn nhấp nháy rồi vỡ thành bụi, khối phía trên rơi xuống.')]]));
 
   /* ===== 4. SFX & haptics ===== */
@@ -1771,18 +1787,18 @@ function view(l){
     ['Booster Reward','ui',t('The player earns a booster','Người chơi nhận công cụ hỗ trợ'),0],
     ['Rotate Piece','core',t('The player taps a piece to rotate it','Người chơi chạm mảnh để xoay'),1],
     ['Place Piece','core',t('A piece lands on the scale','Mảnh được đặt lên cân'),2],
-    ['Row Clear','core',t('One or more rows are sold','Một hoặc nhiều hàng được bán'),2],
+    ['Row Clear','core',t('One or more rows go to the plane','Một hoặc nhiều hàng được gửi lên máy bay'),2],
     ['Chain Wave','core',t('The next wave of a chain clears','Đợt tiếp theo của chuỗi được xóa'),2],
     ['Tilt Bonus','core',t('A clear with “Bold ×2”, “Close call ×3” or “Saved! ×3”','Xóa hàng có “Bold ×2”, “Close call ×3” hoặc “Saved! ×3”'),2],
     ['Tilt Warning','core',t('The needle enters the red zone','Kim cân vào vùng đỏ'),1],
     ['Scale Tip','core',t('The scale tips','Cân đổ'),3],
-    ['Tarp Off','el',t(`${P.el1} loses its tarp`,`${P.el1} bị gỡ bạt`),1],
-    ['Chest Collect','el',t(`${P.el2} flies to the counter`,`${P.el2} bay lên bộ đếm`),2],
-    ['Sack Reveal','el',t(`${P.el3} opens on drop`,`${P.el3} mở ra khi thả`),1],
+    ['Film Off','el',t(`${P.el1} loses its film`,`${P.el1} bị gỡ màng`),1],
+    ['Lost Bag Collect','el',t(`${P.el2} flies to the counter`,`${P.el2} bay lên bộ đếm`),2],
+    ['Bag Reveal','el',t(`${P.el3} opens on drop`,`${P.el3} mở ra khi thả`),1],
     ['Upright Shake','el',t(`The player taps a ${P.el4}`,`Người chơi chạm vào ${P.el4}`),1],
     ['Shuffle Tray','bo',t(`The player uses ${P.bo1}`,`Người chơi dùng ${P.bo1}`),1],
-    ['Brace In','bo',t(`The player uses ${P.bo2}: the wedges slide in`,`Người chơi dùng ${P.bo2}: nêm trượt vào`),2],
-    ['Brace Out','bo',t(`Brace time is up: the wedges slide out`,`Hết giờ chèn: nêm trượt ra`),1],
+    ['Brace In','bo',t(`The player uses ${P.bo2}: the chocks slide in`,`Người chơi dùng ${P.bo2}: chèn bánh trượt vào`),2],
+    ['Brace Out','bo',t(`Brace time is up: the chocks slide out`,`Hết giờ chèn: chèn bánh trượt ra`),1],
     ['Row Pick Clear','bo',t(`The row picked with ${P.bo3} clears`,`Hàng chọn bằng ${P.bo3} được xóa`),2]
   ];
   B['sfx--haptics']=table(t('SFX and haptics','Âm thanh và rung'),
@@ -2363,6 +2379,12 @@ function view(l){
   const day=(title,body)=>`<div class="sub"><h3><span>${title}</span></h3>${body}</div>`;
   B['change-note']=`<p class="sec-intro">${t('Changes made to this GDD, newest day first.','Các thay đổi của tài liệu này, ngày mới nhất ở trên cùng.')}</p>`+
     day(t('17 Dec 2026','17/12/2026'),
+      ent(t('Airport theme','Theme sân bay'),ul([
+        t(`New theme: an airport baggage area. Full rows are sent to the plane.`,`Theme mới: khu hành lý sân bay. Hàng đầy được gửi lên máy bay.`),
+        t(`Materials renamed, same weights: backpack 0.5, suitcase 1, cardboard box 2, aluminum case 3, safe 3 (1 cell).`,`Đổi tên vật liệu, giữ nguyên cân nặng: ba lô 0.5, vali 1, thùng carton 2, vali nhôm 3, két sắt 3 (1 ô).`),
+        t(`Elements renamed, same rules: ${P.el1}, ${P.el2}, ${P.el3}. ${P.el4} keeps its name. ${P.bo2} uses wheel chocks.`,`Đổi tên element, giữ nguyên luật: ${P.el1}, ${P.el2}, ${P.el3}. ${P.el4} giữ tên. ${P.bo2} dùng chèn bánh.`),
+        t(`Play-screen sketch and demos redrawn: suitcases and boxes, red and white beam, blue pedestal, navy HUD and tray.`,`Vẽ lại hình màn chơi và minh họa: vali và thùng carton, đòn cân sọc đỏ trắng, chân đế xanh dương, HUD và khay màu xanh đậm.`)
+      ]))+
       ent(t('Answers to the open TBDs','Trả lời các mục TBD'),ul([
         t(`Unlock levels: ${P.bo1} 3, ${P.bo2} 6, ${P.el1} 7, ${P.bo3} 9, ${P.el2} 12, ${P.el3} 17, ${P.el4} 22. Material intros (2.3): bamboo basket 5, clay jar 10, brass weight 14.`,`Màn mở khóa: ${P.bo1} 3, ${P.bo2} 6, ${P.el1} 7, ${P.bo3} 9, ${P.el2} 12, ${P.el3} 17, ${P.el4} 22. Màn giới thiệu vật liệu (2.3): thúng tre 5, chum sành 10, quả cân đồng 14.`),
         t(`${P.el2} weight: 1.`,`Cân nặng ${P.el2}: 1.`),
@@ -2399,7 +2421,7 @@ function view(l){
   const legend=[
     ['A',t('HUD and hint','HUD và gợi ý'),t('Pause, level, and the score bar toward the target. A hint pill sits below.','Nút pause, số màn, và thanh điểm so với mục tiêu. Dòng gợi ý nằm ngay dưới.')],
     ['B',t('Tilt dial','Đồng hồ nghiêng'),t('On the pedestal. Green ±22°, yellow 22–44° (×2), red 44–64° (×3). The badge shows the multiplier.','Nằm trên chân đế. Xanh ±22°, vàng 22–44° (×2), đỏ 44–64° (×3). Huy hiệu hiện hệ số nhân.')],
-    ['C',t('Scale grid','Lưới cân'),t('8 or 9 columns, 10 rows, standing on the beam. Full rows are sold.','8 hoặc 9 cột, 10 hàng, đặt trên đòn cân. Hàng đầy được bán.')],
+    ['C',t('Scale grid','Lưới cân'),t('8 or 9 columns, 10 rows, standing on the beam. Full rows go to the plane.','8 hoặc 9 cột, 10 hàng, đặt trên đòn cân. Hàng đầy được gửi lên máy bay.')],
     ['D',t('Beam and pedestal','Đòn cân và chân đế'),t('The beam tilts with the weight on each side. Past the tip limit it falls.','Đòn cân nghiêng theo cân nặng mỗi bên. Vượt ngưỡng tip thì đổ.')],
     ['E',t('Tray','Khay'),t('“N pieces left”, then 3 pieces, each with a rotate button. Drag onto the scale.','Dòng “N pieces left”, rồi 3 mảnh, mỗi mảnh có nút xoay. Kéo lên cân.')]
   ];
@@ -2407,12 +2429,12 @@ function view(l){
     <div>
       <h1>${GAME}</h1>
       <p class="kind">${ui.sub}</p>
-      <p class="pitch">${t(`Stack market goods on a seesaw scale, sell full rows, and clear on a tilt for ×2 and ×3, without tipping the scale.`,
-                           `Xếp hàng chợ lên cân bập bênh, bán hàng đầy, và xóa hàng lúc nghiêng để ăn ×2, ×3 mà không làm đổ cân.`)}</p>
+      <p class="pitch">${t(`Stack luggage on a seesaw baggage scale, send full rows to the plane, and clear on a tilt for ×2 and ×3, without tipping the scale.`,
+                           `Xếp hành lý lên cân bập bênh, gửi hàng đầy lên máy bay, và xóa hàng lúc nghiêng để ăn ×2, ×3 mà không làm đổ cân.`)}</p>
       <ul class="legend">${legend.map(g=>`<li><button type="button" data-part="${g[0]}" aria-pressed="false"><span class="pinl" data-nosearch>${g[0]}</span><span><b>${g[1]}</b><span class="d">${g[2]}</span></span></button></li>`).join('')}</ul>
     </div>
     <figure class="field${paused?' paused':''}" id="field">
-      <div class="field-box">${fieldSVG(t('Sketch of the play screen, laid out like the game: HUD and hint on top, a grid of goods on a tilted seesaw beam, a green pedestal with the tilt dial, and a tray of 3 pieces at the bottom. A piece is dragged into the gap and 2 rows clear.','Hình minh họa màn chơi, bố cục như trong game: HUD và dòng gợi ý ở trên, lưới hàng hóa trên đòn cân đang nghiêng, chân đế xanh có đồng hồ nghiêng, và khay 3 mảnh ở dưới cùng. Một mảnh được kéo vào khe và xóa 2 hàng.'))}</div>
+      <div class="field-box">${fieldSVG(t('Sketch of the play screen, laid out like the game: HUD and hint on top, a grid of luggage on a tilted, striped seesaw beam, a blue pedestal with the tilt dial, and a tray of 3 pieces at the bottom. A piece is dragged into the gap and 2 rows clear.','Hình minh họa màn chơi, bố cục như trong game: HUD và dòng gợi ý ở trên, lưới hành lý trên đòn cân sọc đang nghiêng, chân đế xanh dương có đồng hồ nghiêng, và khay 3 mảnh ở dưới cùng. Một mảnh được kéo vào khe và xóa 2 hàng.'))}</div>
       <div class="field-foot"><button type="button" class="pause" id="pauseBtn">${paused?ui.play:ui.pause}</button></div>
       <figcaption>${t(`One turn: the scale leans left in the yellow zone. The o4 piece fills the gap, 2 rows clear for ×2 (“Bold ×2”), the blocks above fall and the scale levels out.`,
                        `Một lượt: cân nghiêng trái ở vùng vàng. Mảnh o4 lấp khe, xóa 2 hàng được ×2 (“Bold ×2”), khối phía trên rơi xuống và cân về gần thăng bằng.`)}</figcaption>
